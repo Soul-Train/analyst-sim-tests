@@ -19,7 +19,7 @@ window.HowScreen = (() => {
     if (close) close();
     const R = root.getBoundingClientRect(), W = root.offsetWidth, H = root.offsetHeight, k = R.width / W, PAD = 5;
     const boxOf = b => {
-      if (Array.isArray(b)) return b;
+      if (typeof b[0] === 'number') return b;
       const rs = (b.getBoundingClientRect ? [b] : [...b]).map(e => e.getBoundingClientRect());
       const x = Math.min(...rs.map(r => r.left)), y = Math.min(...rs.map(r => r.top));
       return [(x - R.left) / k, (y - R.top) / k, (Math.max(...rs.map(r => r.right)) - x) / k, (Math.max(...rs.map(r => r.bottom)) - y) / k];

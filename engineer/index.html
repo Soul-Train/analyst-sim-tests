@@ -196,6 +196,7 @@ button.node:hover { background: #fff; box-shadow: 0 0 0 4px #FFD400; }
 .doc .f span { width: 112px; color: #555; } .doc .f:hover { background: #FFF3BF; }
 .doc .f.sel { border-color: #C0392B; background: #FBD9D4; }
 .doc .f .tm { padding: 0 12px; margin-left: -12px; } .book td.look { box-shadow: inset 0 3px #000, inset 0 -3px #000; font-weight: bold; } .book td.look:first-child { box-shadow: inset 3px 3px #000, inset 0 -3px #000; } .book td.look:last-child { box-shadow: inset -3px 3px #000, inset 0 -3px #000; } .book td.look.one { box-shadow: inset 0 0 0 3px #000; }
+.tk { position: relative; width: 32px; min-width: 0; height: 46px; } .tk b { position: absolute; left: 7px; bottom: 0; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
 .doc.armed .f { background: #FFF3BF; } .doc.armed .f:hover { background: #FBD9D4; border-color: #C0392B; }
 .ask1 { display: flex; align-items: center; gap: 12px; height: 108px; padding: 0 12px; }
 .talk { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; } .talk .line { padding: 5px 10px; background: #EEEFF0; font-size: 16px; line-height: 1.25; }
@@ -220,7 +221,7 @@ button.node:hover { background: #fff; box-shadow: 0 0 0 4px #FFD400; }
   <div id="goal"><span id="gt"></span><span class="grow"></span><span class="lv" id="lv"></span></div>
   <div id="body"></div>
 </div>
-<script src="how-screen.js?v=2"></script>
+<script src="how-screen.js?v=3"></script>
 <script>
 // Night shift's song. Copied in tests/night-song.html, and in part in tests/block-sounds.html and tests/backup-sounds.html: keep them in step.
 // Your plan is the song (Josh, Dec 26): each color is its own part, and where you put a block changes what it plays.
@@ -347,8 +348,9 @@ function top() {
   $('#mute').onclick = () => { muted = !muted; top(); };
 }
 let day = 0; const told = {};
-function open(i, lv) { stop(); stop = () => {}; cur = i; day = lv || 0; body.innerHTML = ''; top(); TOYS[i][1](day); if (!told[i]) { told[i] = true; how(); } }
+function open(i, lv) { stop(); stop = () => {}; cur = i; day = lv || 0; body.innerHTML = ''; top(); TOYS[i][1](day); const k = i === 2 && day ? 'reports' : i; if (!told[k]) { told[k] = true; how(); } }
 // How to play, on a dimmed screen: the first time each toy opens, and again from the ? (Josh, Dec 29). The clocks wait for it.
+// Outage shows its second one when reports can break too, from the second outage on.
 // PreQueL's spots are numbers because it's a page inside the page: a double-clicked file can't look in there.
 function how() {
   const q = s => body.querySelector(s);
@@ -365,16 +367,19 @@ function how() {
       { box: [105, 156, 72, 24], text: 'Then left-click Execute.', at: [190, 352] },
       { box: [1108, 98, 160, 150], text: 'Server use red?<br>Left-click<br>the graph.<br>Fix or kill<br>the big queries.' }], [640, 560]],
     () => {
-      const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => a[1] - b[1]);
+      const all = s => [...body.querySelectorAll(s)].sort((a, b) => a.offsetTop - b.offsetTop), tables = all('.node:not(.rep):not(.paper)'), papers = all('.node.paper'), first = tables.find(e => e.offsetLeft === 200);
       return [[
-        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click<br>a table<br>to test.', side: 'right', at: [476, 176] },
-        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1110, 130], hide: q('.who') },
-        { box: q('.push'), text: 'Broken table found?<br>Push the fix.' }], [1169, 640]];
+        ...(day ? [
+          { box: tables, to: first, text: 'Left-click a table to test.', side: 'above', at: [204, 60] },
+          { box: papers, to: papers[0], text: 'Left-click a report. Lee tests the report.', side: 'above', at: [680, 60] }
+        ] : [{ box: tables, to: first, text: 'Left-click<br>a table<br>to test.', side: 'right', at: [476, 176] }]),
+        { box: all('.node.rep'), to: all('.node.rep.red')[0], text: day ? 'Red teams are waiting<br>on a broken<br>table or report.' : 'Red teams are waiting<br>on something broken.', side: 'right', at: [1110, day ? 148 : 130], hide: q('.who') },
+        { box: q('.push'), text: 'Fix ready?<br>Push the fix.' }], [1169, 640]];
     },
     () => {
-      const doc = q('.doc'), line = [...doc.querySelectorAll('.f')].pop();   // measured from the card, which is still sliding in
+      const doc = q('.doc'), line = doc.querySelector('.f[data-k="data"]');   // measured from the card, which is still sliding in
       return [[
-        { box: [20, 96, 450, doc.offsetHeight], to: [400, 96 + line.offsetTop, 57, line.offsetHeight], text: 'Left-click a line to find<br>the match in the files.', at: [300, 440] },
+        { box: [20, 96, 450, doc.offsetHeight], to: [400, 96 + line.offsetTop, 57, line.offsetHeight], text: 'Left-click a line to find<br>the match in the files.', ...(day ? { side: 'right' } : { at: [300, 440] }) },   // later cards are too tall for a phrase below
         { box: day ? [490, 642, 496, 64] : [490, 642, 377, 64], text: day ? 'Give only the access<br>the files allow.' : "Data belongs to<br>the person's team?<br>Give access.", side: 'above' },
         { box: day ? [1010, 642, 250, 64] : [883, 642, 377, 64], text: 'Something wrong?<br>Left-click Reject,<br>then the wrong line.', side: 'above' }], [245, 660]];
     }
@@ -1234,7 +1239,10 @@ function access(n) {
   }
   FILES.forEach(([name, [h, ...r], c, x, y, w]) => el('abs', { left: px(x), top: px(y), width: px(w), background: '#fff', border: '2px solid #3D4A54' }, `<div style="background:#3D4A54;color:#fff;font-weight:bold;padding:3px 12px">${name}</div>` + sheet(name, [h, ...r])));
   if (TABS) book();
-  const wait = el('abs', { left: '20px', top: '566px', width: '450px', display: 'flex', alignItems: 'center', gap: '8px' });
+  const wait = el('abs', { left: '20px', top: '594px', width: '450px', display: 'flex', alignItems: 'center', gap: '8px' });
+  // Everybody so far today, each with ✔ or ✘: did you get that person right? (Josh, Dec 29: "a little ongoing tracker of who you got right and wrong")
+  const track = el('abs', { left: '20px', top: '548px', width: '450px', display: 'flex', gap: '3px' });
+  const mark = ok => { el('tk pop', {}, face(cur1.who, 30, ok ? 1 : -1) + `<b style="background:${ok ? '#1F7A3A' : '#C0392B'}">${ok ? '✔' : '✘'}</b>`, track); };
   const desk = el('abs', { left: 0, top: 0, width: '470px', height: '540px' });
   const mk = (t, x, c, w, fs) => { const e = document.createElement('button'); e.className = 'btn abs'; e.style.cssText = `position:absolute;left:${x}px;top:558px;width:${w || 377}px;height:64px;padding:0;font-size:${fs || 22}px;font-weight:bold;color:#fff;background:${c}`; e.textContent = t; body.appendChild(e); return e; };
   // From day 2 you pick the level you give, whatever they asked for (Josh, Dec 27: "I can't change what level of access I'm giving")
@@ -1252,7 +1260,7 @@ function access(n) {
       `<div class="why"><span>Reason</span><b>${v.say}</b></div>` +
       (n < 2 ? '' : '<hr>' + (v.ok ? F('okby', 'Approved by', v.ok[0]) + F('okdata', 'For', v.ok[1]) + F('okmay', 'Access', v.ok[2]) : F('ok', 'Approved by', 'nobody'))) + '<div class="talk"></div>', desk);
     desk.querySelectorAll('.f').forEach(f => f.onclick = () => { if (lock) return; if (armed) { sel = f.dataset.k; seek(null); f.classList.add('sel'); reject(); return; } S.tick(3); seek(f.classList.contains('at') ? null : f.dataset.k); });
-    wait.innerHTML = back.length ? '<span class="h">Coming back later</span>' + back.map(b => face(b.who, 42, -1)).join(' ') : ''; hint();
+    wait.innerHTML = back.length ? '<span class="h">Coming back later</span>' + back.map(b => face(b.who, 34, -1)).join(' ') : ''; hint();
   }
   // Said at the top of the card, one line under the other.
   const reply = (m, me) => { el('line pop', { background: me ? '#A9D3F5' : '' }, m, desk.querySelector('.talk')); };
@@ -1260,7 +1268,7 @@ function access(n) {
   // The most they can have: what they asked for, or one level less when only the level is wrong. Giving that is right; so is Reject when something is wrong.
   function give(l) {
     if (lock) return; const v = cur1, asked = l < 0 ? -1 : LV.indexOf(v.form[2]), most = !v.bad.length ? asked : l >= 0 && v.bad.includes('want') ? asked - 1 : null, name = P[v.who][0];
-    tip(l < 0 ? 678 : 570 + l * 168, 556, l < 0 ? 'Access given' : LV[l] + ' given', true);
+    tip(l < 0 ? 678 : 570 + l * 168, 556, l < 0 ? 'Access given' : LV[l] + ' given', true); mark(most === l);
     if (most !== null && l < most) { S.no(); reply(most === asked ? `I asked for ${v.form[2]}!!` : `not even ${LV[most]}??`, false); back.push(v); next(1700); return; }   // too little: they come back
     if (most === l) { right++; if (v.then && v.bad.length && LV.indexOf(v.then.form[2]) > l) back.push(v.then); }   // got less than they wanted: they still try for more
     else oops.push(v.bad.length ? v : { who: v.who, oops: `${name} asked for ${v.form[2]}. ${name} got ${LV[l]}.` });
@@ -1269,7 +1277,7 @@ function access(n) {
   // Clicking a line only looks it up. To reject: Reject, then the problem. Reject again takes it back.
   no.onclick = () => { if (lock) return; armed = !armed; S.tick(3); hint(); };
   function reject() {
-    armed = false; hint(); const v = cur1, hit = v.bad.includes(sel); desk.querySelector('.talk').innerHTML = '';
+    armed = false; hint(); const v = cur1, hit = v.bad.includes(sel); mark(hit); desk.querySelector('.talk').innerHTML = '';
     if (hit) { right++; S.snap(); reply('you: ' + (v.why || WHY[sel]), true); timers.push(setTimeout(() => reply(v.then ? pick(['ugh. ok', 'brb', "fine, I'll fix it"]) : '...', false), 700)); if (v.then) back.push(v.then); }
     else { S.no(); reply("you: this part's wrong", true); timers.push(setTimeout(() => reply(v.bad.length ? 'that part is fine??' : "nothing's wrong with it??", false), 700)); back.push(v); }
     next(2300);
@@ -2024,7 +2032,7 @@ function model(n) {
   chart(); draw();
 }
 window.Toys = { open, night, hog, serverUse, access };
-const h = /toy=(\d)/.exec(location.search); open(h && TOYS[h[1] - 1] ? h[1] - 1 : 0);
+const h = /toy=(\d)/.exec(location.search), dy = /day=(\d)/.exec(location.search); open(h && TOYS[h[1] - 1] ? h[1] - 1 : 0, dy ? Math.min(dy[1] - 1, [2, 0, 2, 6][h ? h[1] - 1 : 0]) : 0);   // ?toy=3&day=2 = Outage, the second one
 })();
 </script>
 </body>

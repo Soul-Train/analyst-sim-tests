@@ -1045,7 +1045,7 @@ const Manager = (() => {
     buildColumn(); draw();
     Object.values(team).forEach(drawPerson); Object.values(over).forEach(drawOver);
     // How to play, on a dimmed screen (Josh, Dec 29). Nothing starts until it's closed.
-    await load('script', { src: 'mockups/how-screen.js?v=2' });
+    await load('script', { src: 'mockups/how-screen.js?v=3' });
     const [reports, bosses] = col.querySelectorAll('.mg-group');
     await HowScreen.show(OS.stage, [
       { box: reports, text: 'A <span style="color:#FFD400">?</span> means someone is stuck.<br>Left-click that person.', side: 'left' },
