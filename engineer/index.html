@@ -220,7 +220,7 @@ button.node:hover { background: #fff; box-shadow: 0 0 0 4px #FFD400; }
   <div id="goal"><span id="gt"></span><span class="grow"></span><span class="lv" id="lv"></span></div>
   <div id="body"></div>
 </div>
-<script src="how-screen.js"></script>
+<script src="how-screen.js?v=2"></script>
 <script>
 // Night shift's song. Copied in tests/night-song.html, and in part in tests/block-sounds.html and tests/backup-sounds.html: keep them in step.
 // Your plan is the song (Josh, Dec 26): each color is its own part, and where you put a block changes what it plays.
@@ -354,26 +354,27 @@ function how() {
   const q = s => body.querySelector(s);
   HowScreen.show(stage, ...[
     () => [[
-      { box: [118, 94, 1064, 234], from: q('.tray .ti:not(.locked) .sh') || q('.tray'), to: [150, 228, 200, 100], text: 'Left-click and drag each job<br>up to an hour of the night.<br>Right-click to turn.', at: [370, 173] },
-      { box: q('.tray') },
+      { box: [118, 94, 1064, 28] },
+      { box: [150, 128, 1000, 200], from: q('.tray .ti:not(.locked) .sh') || q('.tray'), to: [150, 228, 200, 100], text: 'Left-click and drag each job<br>up to an hour of the night.<br>Right-click to turn.', at: [370, 173] },
+      { box: body.querySelectorAll('.tray .fam') },
       { box: q('.bkup'), text: 'Left-click and drag<br>to slide the backup hour.', side: 'right' },
-      { box: q('.btn.go'), text: 'All jobs in?<br>Run the night.', gap: 90 }], [640, 660]],
+      { box: q('.btn.go'), text: 'All jobs in?<br>Run the night.', hide: [...body.querySelectorAll('.btn')].find(b => /Reset/.test(b.textContent)) }], [640, 600]],
     () => [[
-      { box: [165, 186, 604, 130], to: [299, 264, 73, 24], text: 'Left-click the glowing word.', at: [410, 390] },
-      { box: [784, 118, 220, 212], to: [853, 146, 60, 31], text: 'Pick the color on the note.' },
-      { box: [105, 156, 72, 24], text: 'Then left-click Execute.', at: [175, 500] },
-      { box: [1108, 98, 160, 150], text: 'Server use red?<br>Left-click the graph.<br>Fix or kill the big queries.', at: [1107, 500] }], [640, 600]],
+      { box: [165, 186, 604, 130], to: [299, 264, 73, 24], text: 'Left-click the glowing word.', side: 'above', at: [470, 150] },
+      { box: [784, 118, 220, 212], to: [853, 146, 60, 31], text: 'Pick the color on the note.', side: 'above', at: [893, 86] },
+      { box: [105, 156, 72, 24], text: 'Then left-click Execute.', at: [190, 352] },
+      { box: [1108, 98, 160, 150], text: 'Server use red?<br>Left-click<br>the graph.<br>Fix or kill<br>the big queries.' }], [640, 560]],
     () => {
       const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => a[1] - b[1]);
       return [[
-        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click<br>a table<br>to test.', side: 'right', at: [484, 130] },
-        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1110, 130] },
+        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click<br>a table<br>to test.', side: 'right', at: [476, 176] },
+        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1110, 130], hide: q('.who') },
         { box: q('.push'), text: 'Broken table found?<br>Push the fix.' }], [1169, 640]];
     },
     () => {
-      const doc = q('.doc'), last = [...doc.querySelectorAll('.f')].pop();   // measured from the card, which is still sliding in
+      const doc = q('.doc'), line = [...doc.querySelectorAll('.f')].pop();   // measured from the card, which is still sliding in
       return [[
-        { box: [20, 96, 450, doc.offsetHeight], to: [33, 96 + last.offsetTop, 424, last.offsetHeight], text: 'Left-click a line to find<br>the match in the files.' },
+        { box: [20, 96, 450, doc.offsetHeight], to: [400, 96 + line.offsetTop, 57, line.offsetHeight], text: 'Left-click a line to find<br>the match in the files.', at: [300, 440] },
         { box: day ? [490, 642, 496, 64] : [490, 642, 377, 64], text: day ? 'Give only the access<br>the files allow.' : "Data belongs to<br>the person's team?<br>Give access.", side: 'above' },
         { box: day ? [1010, 642, 250, 64] : [883, 642, 377, 64], text: 'Something wrong?<br>Left-click Reject,<br>then the wrong line.', side: 'above' }], [245, 660]];
     }
@@ -385,7 +386,7 @@ function card(title, big, rows, btns) {
   btns.forEach((b, i) => { const e = document.createElement('button'); e.className = 'btn' + (i === 0 ? ' go' : ''); e.textContent = b[0]; e.onclick = () => { c.remove(); b[1](); }; c.querySelector('.btns').appendChild(e); });
 }
 const nextToy = () => cur < TOYS.length - 1 ? ['Next toy: ' + TOYS[cur + 1][0], () => open(cur + 1)] : ['Back to Night shift', () => open(0)];
-function loop(fn) { let on = true, drawn = false, last = performance.now(); const f = t => { if (!on) return; const dt = Math.min(.1, (t - last) / 1000); last = t; if (!HowScreen.on || !drawn) { drawn = true; fn(dt); } if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; }
+function loop(fn) { let on = true, drawn = false, last = performance.now(); const f = t => { if (!on) return; const dt = Math.max(0, Math.min(.1, (t - last) / 1000)); last = t; if (!HowScreen.on || !drawn) { drawn = true; fn(dt); } if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; }
 function drag(e, o) { // o: ghost(el), move(x,y), drop(x,y), click
   e.preventDefault(); const s = pt(e); let moved = false;
   const mv = ev => { const p = pt(ev); if (!moved && Math.hypot(p.x - s.x, p.y - s.y) > 5) { moved = true; o.start && o.start(); } if (moved) o.move(p.x, p.y); };
@@ -703,7 +704,7 @@ function outage(n) {
     if (ok) { const was = people.filter(down); broken.delete(id); S.win(); tip(x, y, 'Lee fixed it', true); happy(was); } else { miss++; S.no(); tip(x, y, "Lee: report's fine. It's your data"); draw(); }
   }
   // Right side: how many people are waiting, and the push button.
-  const who = el('abs', { left: '1074px', top: '32px', width: '190px', textAlign: 'center', fontWeight: 'bold', fontSize: '34px' });
+  const who = el('abs who', { left: '1074px', top: '32px', width: '190px', textAlign: 'center', fontWeight: 'bold', fontSize: '34px' });
   const pushB = document.createElement('button'); pushB.className = 'btn go abs push'; body.appendChild(pushB);
   const pushTime = () => 3 + .12 * mad();   // seconds: the more people are down, the longer a push takes
   function side() {
@@ -772,7 +773,7 @@ function serverUse() {
   let t = 0, bigs = 0, nextSmall = 0, down = 0, full = 0, load = 20, hist = Array(76).fill(20), acc = 0, downs = 0, stops = 0, fixes = 0, over = false, rest = false, panel = null, trouble = false, id = 0;
   const slots = Array(SLOTS).fill(null), live = () => slots.filter(q => q && q.st === 'run');
   el('abs', { left: 0, top: 0, width: '1280px', height: '636px', background: '#008080' });
-  const f = document.createElement('iframe'); f.src = 'prequel-grid-toy.html' + (muted ? '?mute' : ''); f.title = 'PreQueL'; f.style.cssText = 'position:absolute;left:0;top:0;width:1440px;height:840px;transform:scale(.76);transform-origin:0 0;border:0;background:#008080'; body.appendChild(f);
+  const f = document.createElement('iframe'); f.src = 'prequel-grid-toy.html?v=2' + (muted ? '&mute' : ''); f.title = 'PreQueL'; f.style.cssText = 'position:absolute;left:0;top:0;width:1440px;height:840px;transform:scale(.76);transform-origin:0 0;border:0;background:#008080'; body.appendChild(f);   // changed that file? raise v
   const tell = m => f.contentWindow.postMessage(m, '*');   // PreQueL loses its server too
   const w = el('gauge', { left: '1108px', top: '14px' }, `<div class="gt">Server use</div><svg width="${GW}" height="${GH}"></svg><div class="gp"></div>`), svg = w.querySelector('svg'), pct = w.querySelector('.gp');
   const say = () => goal(down > 0 ? 'Server down. Every query failed.' : !trouble ? 'Do your work. Keep an eye on the server.' : panel ? 'Too much at once. Click a red part to suggest a fix, or kill one.' : 'Too much at once. Click Server use.');

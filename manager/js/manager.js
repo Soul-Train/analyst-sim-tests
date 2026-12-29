@@ -1045,13 +1045,13 @@ const Manager = (() => {
     buildColumn(); draw();
     Object.values(team).forEach(drawPerson); Object.values(over).forEach(drawOver);
     // How to play, on a dimmed screen (Josh, Dec 29). Nothing starts until it's closed.
-    await load('script', { src: 'mockups/how-screen.js' });
+    await load('script', { src: 'mockups/how-screen.js?v=2' });
     const [reports, bosses] = col.querySelectorAll('.mg-group');
     await HowScreen.show(OS.stage, [
-      { box: dock('board'), text: 'Open Dogpile. Left-click a job,<br>then pick who does the work.', side: 'above', at: [230, 150] },
       { box: reports, text: 'A <span style="color:#FFD400">?</span> means someone is stuck.<br>Left-click that person.', side: 'left' },
-      { box: bosses, text: 'Dana and the Boss get mad waiting.<br>Left-click a face to send an update.', side: 'left' }
-    ], [230, 540]);
+      { box: bosses, text: 'Dana and the Boss get mad waiting.<br>Left-click a face to send an update.', side: 'left' },
+      { box: dock('board'), text: 'Open Dogpile. Left-click a job,<br>then pick who does the work.', side: 'above' }
+    ], [300, 330]);
     setInterval(tick, STEP * 1000);
     setTimeout(() => Comms.email({ from: 'dana', subj: 'Q3 campaign project', attachments: [],
       body: [['new project', '\u{1F4C8}'], ['3 files, all on', '@board'], ['need it', 'today', '\u{1F6A8}']] }), 900);

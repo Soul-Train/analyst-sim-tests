@@ -9,6 +9,9 @@
 //   box = what stays lit: an element, a list of elements, or [x, y, width, height] inside root. No text = only lit.
 //   side = where the phrase sits: below, above, left, right. at = [x, y], its middle, when that spot is taken.
 //   to = what the arrow touches, if it's one part of the box (same kinds as box).
+//   hide = an element in the phrase's way, put back when this closes.
+//   CHANGED THIS FILE? Raise the ?v= number wherever it's loaded (engineer-toys.html, js/manager.js, js/standup.js). Without that a
+//   browser can pair a new page with its old saved copy of this file: Josh got a grayed out backup and an arrow through the words (Dec 29).
 //   [x, y] = the middle of the Start button. HowScreen.on = it's showing, so clocks wait.
 window.HowScreen = (() => {
   let close = null;
@@ -29,9 +32,9 @@ window.HowScreen = (() => {
     el.innerHTML = svg(`<mask id="how-lit"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask><rect width="${W}" height="${H}" fill="#000" fill-opacity=".86" mask="url(#how-lit)"/>`, 0);
     root.appendChild(el);
     let arrows = '';
-    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], f, text, side = 'below', at, gap = 56 }, n) => {
+    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], f, text, side = 'below', at, gap = 38 }, n) => {
       const e = document.createElement('div');
-      e.style.cssText = `position:absolute;z-index:1;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#fff;font-size:21px;line-height:1.3;font-weight:bold`;
+      e.style.cssText = `position:absolute;z-index:1;display:flex;align-items:center;gap:12px;padding:5px 12px;background:#111;white-space:nowrap;color:#fff;font-size:21px;line-height:1.3;font-weight:bold`;
       e.innerHTML = `<b style="flex:none;width:36px;height:36px;border-radius:50%;background:#FFD400;color:#000;font-size:23px;line-height:36px;text-align:center">${n + 1}</b><div>${text}</div>`; el.appendChild(e);
       const ew = e.offsetWidth, eh = e.offsetHeight, m = at || {
         below: [x + w / 2, y + h + gap + eh / 2], above: [x + w / 2, y - gap - eh / 2],
@@ -41,9 +44,12 @@ window.HowScreen = (() => {
       e.style.left = cx - ew / 2 + 'px'; e.style.top = cy - eh / 2 + 'px';
       // from the phrase's edge to the nearest edge of the thing
       if (f) arrows += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="#FFD400" fill-opacity=".15" stroke="#FFD400" stroke-width="3" stroke-dasharray="9 7"/>`;
-      const [x1, y1, x2, y2] = f ? [f[0] + f[2] / 2, f[1] - 2, tx + tw / 2, ty + th / 2] : {
-        below: [cx, cy - eh / 2 - 4, tx + tw / 2, ty + th + 3], above: [cx, cy + eh / 2 + 4, tx + tw / 2, ty - 3],
-        left: [cx + ew / 2 + 8, cy, tx - 3, ty + th / 2], right: [cx - ew / 2 - 8, cy, tx + tw + 3, ty + th / 2]
+      // straight up, down or across whenever the thing is level with the phrase; a slant only when it isn't
+      const mx = tx + tw / 2, my = ty + th / 2, sx = Math.abs(mx - cx) < ew / 2 - 16 ? mx : cx, sy = Math.abs(my - cy) < eh / 2 - 8 ? my : cy;
+      const between = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), fx = f && between(mx, f[0] + 16, f[0] + f[2] - 16);
+      const [x1, y1, x2, y2] = f ? [fx, f[1] - 2, between(fx, tx + 30, tx + tw - 30), ty + th - 30] : {
+        below: [sx, cy - eh / 2 - 2, mx, ty + th + 3], above: [sx, cy + eh / 2 + 2, mx, ty - 3],
+        left: [cx + ew / 2 + 2, sy, tx - 3, my], right: [cx - ew / 2 - 2, sy, tx + tw + 3, my]
       }[side];
       const a = Math.atan2(y2 - y1, x2 - x1), p = (d, s) => `${x2 - d * Math.cos(a) - s * Math.sin(a)} ${y2 - d * Math.sin(a) + s * Math.cos(a)}`;
       const line = `M${x1} ${y1}L${p(12, 0)}`, head = `M${x2} ${y2}L${p(17, 10)}L${p(17, -10)}z`;
@@ -54,8 +60,9 @@ window.HowScreen = (() => {
     go.textContent = 'Start';
     go.style.cssText = `position:absolute;z-index:3;left:${start[0]}px;top:${start[1]}px;transform:translate(-50%,-50%);padding:10px 34px;border:1px solid #000;background:#1F7A3A;color:#fff;font:inherit;font-size:21px;font-weight:bold;cursor:pointer`;
     el.appendChild(go);
+    const gone = items.map(i => i.hide).filter(Boolean); gone.forEach(e => { e.style.visibility = 'hidden'; });
     return new Promise(done => {
-      close = () => { close = null; el.remove(); done(); };
+      close = () => { close = null; gone.forEach(e => { e.style.visibility = ''; }); el.remove(); done(); };
       el.addEventListener('click', e => { e.stopPropagation(); if (close) close(); });
     });
   }
