@@ -1043,6 +1043,15 @@ const Manager = (() => {
     Object.assign(GridApp, { x: 150, y: 20, width: 860, height: 570 });
     Dock.set(true);
     buildColumn(); draw();
+    Object.values(team).forEach(drawPerson); Object.values(over).forEach(drawOver);
+    // How to play, on a dimmed screen (Josh, Dec 29). Nothing starts until it's closed.
+    await load('script', { src: 'mockups/how-screen.js' });
+    const [reports, bosses] = col.querySelectorAll('.mg-group');
+    await HowScreen.show(OS.stage, [
+      { box: dock('board'), text: 'Open Dogpile. Left-click a job,<br>then pick who does the work.', side: 'above' },
+      { box: reports, text: 'A <span style="color:#FFD400">?</span> means someone is stuck.<br>Left-click that person.', side: 'left' },
+      { box: bosses, text: 'Dana and the Boss get mad waiting.<br>Left-click a face to send an update.', side: 'left' }
+    ], [280, 300]);
     setInterval(tick, STEP * 1000);
     setTimeout(() => Comms.email({ from: 'dana', subj: 'Q3 campaign project', attachments: [],
       body: [['new project', '\u{1F4C8}'], ['3 files, all on', '@board'], ['need it', 'today', '\u{1F6A8}']] }), 900);

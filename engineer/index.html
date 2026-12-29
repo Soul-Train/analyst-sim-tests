@@ -5,7 +5,7 @@
 <title>Data Engineer: four toys</title>
 <meta name="claude:search" content="Four small office games about being a data engineer: Night shift, PreQueL, Outage and Access. Played with a mouse on a computer, on a gray desktop screen with tabs for each game and a yellow line that says what to do. Has sound.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Mockup only (Josh, Dec 26). PreQueL loads prequel-grid-toy.html, which loads prequel-sounds.js: share all three together. Colors from mockups/computers/theme-engineer.css. -->
+<!-- Mockup only (Josh, Dec 26). Loads how-screen.js; PreQueL loads prequel-grid-toy.html, which loads prequel-sounds.js: share all four together. Colors from mockups/computers/theme-engineer.css. -->
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #08090a; overflow: hidden; }
@@ -19,7 +19,8 @@ button { font: inherit; cursor: pointer; }
 #top .grow { flex: 1; }
 #top .m { padding: 0 11px; color: #A9ADB1; font-size: 13px; }
 #top .m b { color: #7ED987; font-size: 15px; }
-#mute { background: none; border: 0; color: #DADCDE; padding: 0 12px; }
+#mute, #how { background: none; border: 0; color: #DADCDE; padding: 0 12px; }
+#how { font-weight: bold; font-size: 18px; }
 #goal { height: 48px; display: flex; align-items: center; padding: 0 20px; background: #FFE98A; font-size: 19px; font-weight: bold; }
 #goal .grow { flex: 1; }
 #goal .lv { font-size: 15px; font-weight: normal; }
@@ -217,6 +218,7 @@ button.node:hover { background: #fff; box-shadow: 0 0 0 4px #FFD400; }
   <div id="goal"><span id="gt"></span><span class="grow"></span><span class="lv" id="lv"></span></div>
   <div id="body"></div>
 </div>
+<script src="how-screen.js"></script>
 <script>
 // Night shift's song. Copied in tests/night-song.html, and in part in tests/block-sounds.html and tests/backup-sounds.html: keep them in step.
 // Your plan is the song (Josh, Dec 26): each color is its own part, and where you put a block changes what it plays.
@@ -338,18 +340,49 @@ const TOYS = [['Night shift', night], ['PreQueL', serverUse], ['Outage', outage]
 function top() {
   const t = $('#top');
   t.innerHTML = TOYS.map((a, i) => `<button class="ws${i === cur ? ' on' : ''}" data-i="${i}">${i + 1} ${a[0]}</button>`).join('') + '<span class="grow"></span>' +
-    [['Ready by 8:00', 'fresh'], ['Avg downtime', 'down'], ['Trust', 'trust']].map(a => `<span class="m">${a[0]} <b>${score[a[1]]}</b></span>`).join('') + `<button id="mute" title="Sound">${muted ? '🔇' : '🔊'}</button>`;
-  t.querySelectorAll('.ws').forEach(b => b.onclick = () => open(+b.dataset.i));
+    [['Ready by 8:00', 'fresh'], ['Avg downtime', 'down'], ['Trust', 'trust']].map(a => `<span class="m">${a[0]} <b>${score[a[1]]}</b></span>`).join('') + `<button id="how" title="How to play">?</button><button id="mute" title="Sound">${muted ? '🔇' : '🔊'}</button>`;
+  t.querySelectorAll('.ws').forEach(b => b.onclick = () => open(+b.dataset.i)); $('#how').onclick = how;
   $('#mute').onclick = () => { muted = !muted; top(); };
 }
-function open(i, lv) { stop(); stop = () => {}; cur = i; body.innerHTML = ''; top(); TOYS[i][1](lv || 0); }
+let day = 0; const told = {};
+function open(i, lv) { stop(); stop = () => {}; cur = i; day = lv || 0; body.innerHTML = ''; top(); TOYS[i][1](day); if (!told[i]) { told[i] = true; how(); } }
+// How to play, on a dimmed screen: the first time each toy opens, and again from the ? (Josh, Dec 29). The clocks wait for it.
+// PreQueL's spots are numbers because it's a page inside the page: a double-clicked file can't look in there.
+function how() {
+  const q = s => body.querySelector(s);
+  HowScreen.show(stage, ...[
+    () => [[
+      { box: q('.tray'), text: 'Drag every job into the night.<br>Right-click to turn.' },
+      { box: q('.bkup'), text: 'Left-click and drag<br>to slide the backup hour.', side: 'right' },
+      { box: q('.btn.go'), text: 'All jobs in?<br>Run the night.', gap: 90 }], [640, 660]],
+    () => [[
+      { box: [165, 186, 604, 130], to: [299, 264, 73, 24], text: 'Left-click the glowing word.', at: [335, 390] },
+      { box: [784, 118, 220, 212], to: [853, 146, 60, 31], text: 'Pick the color on the note.' },
+      { box: [105, 156, 72, 24], text: 'Then left-click Execute.', side: 'right' },
+      { box: [1108, 98, 160, 150], text: 'Server use red?<br>Left-click the graph.<br>Fix or kill the big queries.', at: [1107, 500] }], [640, 600]],
+    () => {
+      const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => Math.abs(a[1] - 480) - Math.abs(b[1] - 480));
+      return [[
+        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1100, 500] },
+        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click a table<br>to test.', side: 'right', at: [478, 114] },
+        { box: q('.push'), text: 'Broken table found?<br>Push the fix.' }], [1169, 640]];
+    },
+    () => {
+      const doc = q('.doc'), last = [...doc.querySelectorAll('.f')].pop();   // measured from the card, which is still sliding in
+      return [[
+        { box: [20, 96, 450, doc.offsetHeight], to: [33, 96 + last.offsetTop, 424, last.offsetHeight], text: 'Left-click a line to find<br>the match in the files.' },
+        { box: day ? [490, 642, 496, 64] : [490, 642, 377, 64], text: day ? 'Give only the access<br>the files allow.' : "Data belongs to<br>the person's team?<br>Give access.", side: 'above' },
+        { box: day ? [1010, 642, 250, 64] : [883, 642, 377, 64], text: 'Something wrong?<br>Left-click Reject,<br>then the wrong line.', side: 'above' }], [245, 660]];
+    }
+  ][cur]());
+}
 function card(title, big, rows, btns) {
   const c = el('', {}, `<div class="in"><div class="t">${title}</div><div class="b"><div class="big">${big}</div>${rows.map(r => `<div class="row">${r}</div>`).join('')}<div class="btns"></div></div></div>`);
   c.id = 'card';
   btns.forEach((b, i) => { const e = document.createElement('button'); e.className = 'btn' + (i === 0 ? ' go' : ''); e.textContent = b[0]; e.onclick = () => { c.remove(); b[1](); }; c.querySelector('.btns').appendChild(e); });
 }
 const nextToy = () => cur < TOYS.length - 1 ? ['Next toy: ' + TOYS[cur + 1][0], () => open(cur + 1)] : ['Back to Night shift', () => open(0)];
-function loop(fn) { let on = true, last = performance.now(); const f = t => { if (!on) return; const dt = Math.min(.1, (t - last) / 1000); last = t; fn(dt); if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; }
+function loop(fn) { let on = true, drawn = false, last = performance.now(); const f = t => { if (!on) return; const dt = Math.min(.1, (t - last) / 1000); last = t; if (!HowScreen.on || !drawn) { drawn = true; fn(dt); } if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; }
 function drag(e, o) { // o: ghost(el), move(x,y), drop(x,y), click
   e.preventDefault(); const s = pt(e); let moved = false;
   const mv = ev => { const p = pt(ev); if (!moved && Math.hypot(p.x - s.x, p.y - s.y) > 5) { moved = true; o.start && o.start(); } if (moved) o.move(p.x, p.y); };
@@ -455,7 +488,7 @@ function night(n) {
   const dial = el('abs', { left: '1163px', top: px(BY + rows * H / 2 - 54), width: '108px', height: '108px' }, '<svg viewBox="0 0 100 100"><path d="M2 50A48 48 0 0 1 98 50Z" fill="#8CCBF2"/><path d="M2 50A48 48 0 0 0 98 50Z" fill="#1E2A4A"/><g stroke="#FFD400" stroke-width="4" stroke-linecap="round"><path d="M50 6V9M50 43V46M30 26H33M67 26H70M36 12L38 14M62 38L64 40M64 12L62 14M38 38L36 40"/></g><circle cx="50" cy="26" r="11" fill="#FFD400"/><path d="M57 86A13 13 0 1 1 57 62A10 10 0 1 0 57 86Z" fill="#F4F1DC"/><g fill="#fff"><circle cx="24" cy="64" r="1.800"/><circle cx="74" cy="60" r="1.800"/><circle cx="70" cy="80" r="1.500"/><circle cx="32" cy="82" r="1.500"/></g><circle cx="50" cy="50" r="48" fill="none" stroke="#000" stroke-width="3"/></svg>');
   const turnDial = t => { dial.style.transform = `rotate(${t < 1.5 ? 120 * t : 180 + 180 * Math.min(1, (t - 1.5) / 18.5)}deg)`; };
   const TY = BY + rows * H + 18;
-  el('abs h', { left: '20px', top: px(TY) }, "Tonight's jobs &nbsp;<span style=\"font-weight:normal\">↻ right-click turns it &nbsp; <b style=\"color:#A93226\">−10</b> trust if left out</span>");
+  el('abs h', { left: '20px', top: px(TY) }, "Tonight's jobs &nbsp;<span style=\"font-weight:normal\">↻ right-click to turn &nbsp; <b style=\"color:#A93226\">−10</b> trust if left out</span>");
   const tray = el('tray', { left: '20px', top: px(TY + 26), width: '1060px' });
   const runB = document.createElement('button'); runB.className = 'btn go abs'; Object.assign(runB.style, { right: '20px', top: px(TY + 10), width: '156px', height: '62px' }); runB.textContent = '▶ Run night'; body.appendChild(runB);
   const resetB = document.createElement('button'); resetB.className = 'btn abs'; Object.assign(resetB.style, { right: '20px', top: px(TY + 82), width: '156px' }); resetB.textContent = '↺ Reset'; body.appendChild(resetB);
@@ -1144,7 +1177,7 @@ function access(n) {
   ][n];
   const WHY = { data: "that's not data you can have", okdata: "that's not data you can have", ok: 'you need an OK for that one', okby: 'the wrong person signed it', bteam: "that badge isn't real", want: 'your OK only says Read only', okmay: 'your OK only says Read only', bnum: "that's not your number", bname: "that's not your badge" };
   if (TABS) WHY.okdata = WHY.data = 'your OK is for something else';
-  const ASK = ['Is it their own team\'s data? Click a line to find it in the file.', 'New: types of access. Too much? Give them less.', 'New: some need a signature.', 'New: levels and managers.', 'New tab: Training. No training, no Write.', 'New tab: Away. Nobody signs from a beach.', 'New: badge numbers. Everything counts today.'][n];
+  const ASK = ['Data belongs to the person\'s team? Click a line to find the match.', 'New: types of access. Too much? Give them less.', 'New: some need a signature.', 'New: levels and managers.', 'New tab: Training. No training, no Write.', 'New tab: Away. Nobody signs from a beach.', 'New: badge numbers. Everything counts today.'][n];
   const line = Q.slice(), back = [], oops = []; let cur1, sel = null, lock = false, right = 0, total = 0, timers = []; stop = () => timers.forEach(clearTimeout);
   // One color per team, everywhere: the badge, the data that team owns, and whoever runs it. Matching colors = fine (Josh, Dec 26: "use that color coding even more intentionally").
   const TEAM = { Sales: '#BFE8B8', Marketing: '#FFC2DA', Data: '#FFEBA0', HR: '#B5E6EE', IT: '#D0D4D8', Management: '#F3B5A5' }, bare = t => t.replace(/<[^>]*>/g, '').trim();
