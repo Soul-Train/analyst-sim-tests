@@ -366,7 +366,7 @@ function how() {
       const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => Math.abs(a[1] - 480) - Math.abs(b[1] - 480));
       return [[
         { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1100, 500] },
-        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click a table<br>to test.', side: 'right', at: [478, 114] },
+        { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click<br>a table<br>to test.', side: 'right', at: [484, 130] },
         { box: q('.push'), text: 'Broken table found?<br>Push the fix.' }], [1169, 640]];
     },
     () => {

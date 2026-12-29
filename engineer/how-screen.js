@@ -1,6 +1,7 @@
 // The dimmed how-to at the start of each testable toy (Josh, Dec 29: "the screen can dim with a few phrases about what you're
 // supposed to do"). Everything goes dark except the parts the phrases are about. One click anywhere starts the toy.
 // Phrases name the thing, never "it" or "this", and an arrow points from each phrase to that thing (Josh, Dec 29).
+// They're numbered in the order of the list, so list them in the order you'd do them (Josh, Dec 29: "Instructions need numbering").
 // Used by mockups/engineer-toys.html, js/manager.js and js/standup.js. Shared online with them (CLAUDE.md > Sharing).
 //   HowScreen.show(root, [{ box, text, side, to, at, gap }], [x, y]) ➜ a promise, done when it's closed
 //   box = what stays lit: an element, a list of elements, or [x, y, width, height] inside root. No text = only lit.
@@ -26,10 +27,10 @@ window.HowScreen = (() => {
     el.innerHTML = svg(`<path fill="#000" fill-opacity=".86" fill-rule="evenodd" d="M0 0H${W}V${H}H0z${holes}"/>`, 0);
     root.appendChild(el);
     let arrows = '';
-    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], text, side = 'below', at, gap = 56 }) => {
+    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], text, side = 'below', at, gap = 56 }, n) => {
       const e = document.createElement('div');
-      e.style.cssText = `position:absolute;z-index:1;white-space:nowrap;color:#fff;font-size:21px;line-height:1.3;font-weight:bold;text-align:${{ left: 'right', right: 'left' }[side] || 'center'}`;
-      e.innerHTML = text; el.appendChild(e);
+      e.style.cssText = `position:absolute;z-index:1;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#fff;font-size:21px;line-height:1.3;font-weight:bold`;
+      e.innerHTML = `<b style="flex:none;width:36px;height:36px;border-radius:50%;background:#FFD400;color:#000;font-size:23px;line-height:36px;text-align:center">${n + 1}</b><div>${text}</div>`; el.appendChild(e);
       const ew = e.offsetWidth, eh = e.offsetHeight, m = at || {
         below: [x + w / 2, y + h + gap + eh / 2], above: [x + w / 2, y - gap - eh / 2],
         left: [x - gap - ew / 2, ty + th / 2], right: [x + w + gap + ew / 2, ty + th / 2]
