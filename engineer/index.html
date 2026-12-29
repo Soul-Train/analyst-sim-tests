@@ -354,19 +354,20 @@ function how() {
   const q = s => body.querySelector(s);
   HowScreen.show(stage, ...[
     () => [[
-      { box: q('.tray'), text: 'Drag every job into the night.<br>Right-click to turn.' },
+      { box: [118, 94, 1064, 234], from: q('.tray .ti:not(.locked) .sh') || q('.tray'), to: [150, 228, 200, 100], text: 'Left-click and drag each job<br>up to an hour of the night.<br>Right-click to turn.', at: [370, 173] },
+      { box: q('.tray') },
       { box: q('.bkup'), text: 'Left-click and drag<br>to slide the backup hour.', side: 'right' },
       { box: q('.btn.go'), text: 'All jobs in?<br>Run the night.', gap: 90 }], [640, 660]],
     () => [[
-      { box: [165, 186, 604, 130], to: [299, 264, 73, 24], text: 'Left-click the glowing word.', at: [335, 390] },
+      { box: [165, 186, 604, 130], to: [299, 264, 73, 24], text: 'Left-click the glowing word.', at: [410, 390] },
       { box: [784, 118, 220, 212], to: [853, 146, 60, 31], text: 'Pick the color on the note.' },
-      { box: [105, 156, 72, 24], text: 'Then left-click Execute.', side: 'right' },
+      { box: [105, 156, 72, 24], text: 'Then left-click Execute.', at: [175, 500] },
       { box: [1108, 98, 160, 150], text: 'Server use red?<br>Left-click the graph.<br>Fix or kill the big queries.', at: [1107, 500] }], [640, 600]],
     () => {
-      const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => Math.abs(a[1] - 480) - Math.abs(b[1] - 480));
+      const reds = [...body.querySelectorAll('.node.rep.red')].map(e => [590, e.offsetTop + 84, 300, 44]).sort((a, b) => a[1] - b[1]);
       return [[
-        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1100, 500] },
         { box: [16, 154, 314, 520], to: [200, 154, 130, 44], text: 'Left-click<br>a table<br>to test.', side: 'right', at: [484, 130] },
+        { box: [590, 137, 300, 554], to: reds[0], text: `Red teams are waiting<br>on a broken table${day ? ' or report' : ''}.`, side: 'right', at: [1110, 130] },
         { box: q('.push'), text: 'Broken table found?<br>Push the fix.' }], [1169, 640]];
     },
     () => {
@@ -430,7 +431,7 @@ function night(n) {
   level(n === 3 ? 'After your day in Runaway' : `Night ${n + 1} of 3`); const onward = n === 3 ? ['Another day', () => open(3)] : n < 2 ? ['Next night', () => open(0, n + 1)] : nextToy();   // night 4 is built by Runaway: whatever you threw into it
   const say = () => {
     const left = jobs.filter(j => !j.at).length;
-    goal(!left ? 'Everything fits. Run the night.' : left === jobs.length && n < 2 ? "It's 4 PM. Plan tonight: drag every job in. 1 has to finish before 2 can start." : n === 2 && left > 7 ? 'Dashed ends: that job might run long. Leave room, or risk it.' : `${left} job${left > 1 ? 's' : ''} left. No room? Click a 💬 and ask, or leave one out.`);
+    goal(!left ? 'Everything fits. Run the night.' : left === jobs.length && n < 2 ? "It's 4 PM. Plan tonight: drag every job up to an hour. 1 has to finish before 2 can start." : n === 2 && left > 7 ? 'Dashed ends: that job might run long. Leave room, or risk it.' : `${left} job${left > 1 ? 's' : ''} left. No room? Click a 💬 and ask, or leave one out.`);
     runB.classList.toggle('lit', !left);
   };
   const width = j => j.shape[0].length, end = j => j.at.c + width(j) - 1;
@@ -768,7 +769,7 @@ function serverUse() {
     ['lee', 'SELECT * FROM orders ', 'WHERE Year > 2009', '', 'WHERE Year = 2019'], ['dale', 'SELECT * FROM logs ', 'WHERE Day != TODAY', '', 'WHERE Day = TODAY'], ['pat', '', 'SELECT *', ' FROM ad_clicks', 'SELECT TOP 100 *']];
   const WHEN = [6, 26, 30, 50, 60, 63, 78, 81, 84];   // one alone, two together, one alone, two, three
   const SMALL = [['sam', "SELECT * FROM deals WHERE Status = 'Open'"], ['lee', 'SELECT SUM(Revenue) FROM sales'], ['dana', "SELECT * FROM ads WHERE Month = 'Sep'"], ['hr', 'SELECT Name FROM staff'], ['dale', 'SELECT COUNT(*) FROM laptops'], ['lee', 'SELECT Region FROM clients']];
-  let t = 0, bigs = 0, nextSmall = 0, down = 0, full = 0, load = 20, hist = Array(76).fill(20), acc = 0, downs = 0, stops = 0, fixes = 0, over = false, panel = null, trouble = false, id = 0;
+  let t = 0, bigs = 0, nextSmall = 0, down = 0, full = 0, load = 20, hist = Array(76).fill(20), acc = 0, downs = 0, stops = 0, fixes = 0, over = false, rest = false, panel = null, trouble = false, id = 0;
   const slots = Array(SLOTS).fill(null), live = () => slots.filter(q => q && q.st === 'run');
   el('abs', { left: 0, top: 0, width: '1280px', height: '636px', background: '#008080' });
   const f = document.createElement('iframe'); f.src = 'prequel-grid-toy.html' + (muted ? '?mute' : ''); f.title = 'PreQueL'; f.style.cssText = 'position:absolute;left:0;top:0;width:1440px;height:840px;transform:scale(.76);transform-origin:0 0;border:0;background:#008080'; body.appendChild(f);
@@ -813,7 +814,7 @@ function serverUse() {
   }
   w.onpointerdown = e => { if (!e.button) look(); };   // not onclick: the graph is redrawn every frame, so a press on it never became a click (Josh, Dec 27)
   const off = loop(dt => {
-    if (over) return; t += dt; chats.forEach(c => { if (c && t >= c.bye) c.remove(); });
+    if (over || rest) return; t += dt; chats.forEach(c => { if (c && t >= c.bye) c.remove(); });
     if (down > 0) { down -= dt; if (down <= 0) { tell('server up'); S.power(); say(); } }
     else {
       if (bigs < BIG.length && t >= WHEN[bigs]) { const b = BIG[bigs]; if (add(b[0], b.slice(1), true)) bigs++; }
@@ -831,11 +832,20 @@ function serverUse() {
     const m = Math.min(480, Math.floor(t / LEN * 480)); level(`${(8 + Math.floor(m / 60)) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${m < 180 ? 'AM' : 'PM'}`);
     if (t >= LEN && bigs >= BIG.length && down <= 0 && !live().some(q => q.big)) finish();
   });
+  // How the server did, for both cards: 5 PM, and every task saved.
+  const red = v => ` <b style="color:#A93226">−${v} trust</b>`;
+  const tally = () => { setLost('runaway', downs * 15 + stops * 5 + fixes); return [downs ? '🔥 Server down' + red(downs * 15) : '', fixes ? `Suggested ${fixes}` + red(fixes) : '', stops ? `Killed ${stops}` + red(stops * 5) : ''].filter(Boolean); };
+  // Every query task saved: offer the next toy, like the others do (Josh, Dec 29). The day waits behind the card.
+  let told4 = false; const onSaved = e => {
+    if (e.source !== f.contentWindow || !e.data || !e.data.of || e.data.saved < e.data.of || told4) return; told4 = true; rest = true;
+    setTimeout(() => { if (f.isConnected) card('PreQueL', `All ${e.data.of} saved`, tally(), [nextToy(), ['Play again', () => open(1)], ['Keep going', () => { rest = false; }]]); }, 900);
+  };
+  addEventListener('message', onSaved);
   function finish() {
-    over = true; off(); if (panel) panel.remove(); chats.forEach(c => c && c.remove()); const cost = downs * 15 + stops * 5 + fixes; setLost('runaway', cost); goal('5 PM. Everybody goes home.');
-    const red = v => ` <b style="color:#A93226">−${v} trust</b>`; card('5:00 PM', downs ? `Went down ${downs === 1 ? 'once' : downs + ' times'}` : 'It never went down', [downs ? '🔥 Server down' + red(downs * 15) : '', fixes ? `Suggested ${fixes}` + red(fixes) : '', stops ? `Killed ${stops}` + red(stops * 5) : ''].filter(Boolean), [nextToy(), ['Play again', () => open(1)], ['Keep querying', () => { w.remove(); goal('Everybody went home. The server is all yours.'); }]]);
+    over = true; off(); if (panel) panel.remove(); chats.forEach(c => c && c.remove()); goal('5 PM. Everybody goes home.');
+    card('5:00 PM', downs ? `Went down ${downs === 1 ? 'once' : downs + ' times'}` : 'It never went down', tally(), [nextToy(), ['Play again', () => open(1)], ['Keep querying', () => { w.remove(); goal('Everybody went home. The server is all yours.'); }]]);
   }
-  stop = () => { over = true; off(); }; say();
+  stop = () => { over = true; off(); removeEventListener('message', onSaved); }; say();
   serverUse.dbg = { slots, act, live, get t() { return t; }, get load() { return load; }, get trouble() { return trouble; }, get downs() { return downs; } };
 }
 

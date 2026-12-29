@@ -1,7 +1,9 @@
 // The dimmed how-to at the start of each testable toy (Josh, Dec 29: "the screen can dim with a few phrases about what you're
 // supposed to do"). Everything goes dark except the parts the phrases are about. One click anywhere starts the toy.
 // Phrases name the thing, never "it" or "this", and an arrow points from each phrase to that thing (Josh, Dec 29).
-// They're numbered in the order of the list, so list them in the order you'd do them (Josh, Dec 29: "Instructions need numbering").
+// They're numbered in the order of the list. Read like a page: 1 is always top left, then left to right, then down
+// (Josh, Dec 29: "a clean left-to-right and top-down tutorial for all toys, where number one is always the top-left thing").
+// from = the arrow shows a drag: it runs from this thing to a dashed box at `to`, and the phrase just sits at `at`.
 // Used by mockups/engineer-toys.html, js/manager.js and js/standup.js. Shared online with them (CLAUDE.md > Sharing).
 //   HowScreen.show(root, [{ box, text, side, to, at, gap }], [x, y]) ➜ a promise, done when it's closed
 //   box = what stays lit: an element, a list of elements, or [x, y, width, height] inside root. No text = only lit.
@@ -19,15 +21,15 @@ window.HowScreen = (() => {
       const x = Math.min(...rs.map(r => r.left)), y = Math.min(...rs.map(r => r.top));
       return [(x - R.left) / k, (y - R.top) / k, (Math.max(...rs.map(r => r.right)) - x) / k, (Math.max(...rs.map(r => r.bottom)) - y) / k];
     };
-    const all = items.map(i => ({ ...i, b: boxOf(i.box), t: boxOf(i.to || i.box) }));
+    const all = items.map(i => ({ ...i, b: boxOf(i.box), t: boxOf(i.to || i.box), f: i.from && boxOf(i.from) }));
     const el = document.createElement('div');
     el.style.cssText = 'position:absolute;inset:0;z-index:9900;cursor:pointer';
-    const holes = all.map(({ b: [x, y, w, h] }) => `M${x - PAD} ${y - PAD}h${w + PAD * 2}v${h + PAD * 2}h${-w - PAD * 2}z`).join('');
+    const holes = all.map(({ b: [x, y, w, h] }) => `<rect x="${x - PAD}" y="${y - PAD}" width="${w + PAD * 2}" height="${h + PAD * 2}"/>`).join('');
     const svg = (inner, z) => `<svg width="${W}" height="${H}" style="position:absolute;left:0;top:0;z-index:${z}">${inner}</svg>`;
-    el.innerHTML = svg(`<path fill="#000" fill-opacity=".86" fill-rule="evenodd" d="M0 0H${W}V${H}H0z${holes}"/>`, 0);
+    el.innerHTML = svg(`<mask id="how-lit"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask><rect width="${W}" height="${H}" fill="#000" fill-opacity=".86" mask="url(#how-lit)"/>`, 0);
     root.appendChild(el);
     let arrows = '';
-    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], text, side = 'below', at, gap = 56 }, n) => {
+    all.filter(i => i.text).forEach(({ b: [x, y, w, h], t: [tx, ty, tw, th], f, text, side = 'below', at, gap = 56 }, n) => {
       const e = document.createElement('div');
       e.style.cssText = `position:absolute;z-index:1;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#fff;font-size:21px;line-height:1.3;font-weight:bold`;
       e.innerHTML = `<b style="flex:none;width:36px;height:36px;border-radius:50%;background:#FFD400;color:#000;font-size:23px;line-height:36px;text-align:center">${n + 1}</b><div>${text}</div>`; el.appendChild(e);
@@ -38,7 +40,8 @@ window.HowScreen = (() => {
       const cx = Math.max(ew / 2 + 12, Math.min(W - ew / 2 - 12, m[0])), cy = Math.max(eh / 2 + 8, Math.min(H - eh / 2 - 8, m[1]));
       e.style.left = cx - ew / 2 + 'px'; e.style.top = cy - eh / 2 + 'px';
       // from the phrase's edge to the nearest edge of the thing
-      const [x1, y1, x2, y2] = {
+      if (f) arrows += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="#FFD400" fill-opacity=".15" stroke="#FFD400" stroke-width="3" stroke-dasharray="9 7"/>`;
+      const [x1, y1, x2, y2] = f ? [f[0] + f[2] / 2, f[1] - 2, tx + tw / 2, ty + th / 2] : {
         below: [cx, cy - eh / 2 - 4, tx + tw / 2, ty + th + 3], above: [cx, cy + eh / 2 + 4, tx + tw / 2, ty - 3],
         left: [cx + ew / 2 + 8, cy, tx - 3, ty + th / 2], right: [cx - ew / 2 - 8, cy, tx + tw + 3, ty + th / 2]
       }[side];

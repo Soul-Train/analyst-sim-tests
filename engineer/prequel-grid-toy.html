@@ -816,12 +816,17 @@ function drawTree() {
 function openTask(i) { playId++; task = i; reset(); closePlug();
   if (TASKS[i].fresh) { TABLES.web.loose = true; TABLES.web.plug = null; TABLES.web.cols = ['OrderID', 'Buyer', 'Revenue', 'Status']; }   // the mockup unplugs it again so you can replay it
   drawTasks(); drawQuery(); drawSticky(); drawTree(); idleGrid(); }   // nothing runs until Execute
+const saved = new Set();   // tasks saved so far; engineer-toys.html offers the next toy once all are (Josh, Dec 29)
 function drawTasks() {
-  document.getElementById('tasks').innerHTML = TASKS.map((x, i) => `<button class="b ${i === task ? 'on' : ''}" data-task="${i}">${i + 1}. ${x.who}: ${x.fixes.length} word${x.fixes.length > 1 ? 's' : ''}${x.fresh ? ' + a new table' : ''}</button>`).join(' ');
+  document.getElementById('tasks').innerHTML = TASKS.map((x, i) => `<button class="b ${i === task ? 'on' : ''}" data-task="${i}">${saved.has(i) ? '✔ ' : ''}${i + 1}. ${x.who}: ${x.fixes.length} word${x.fixes.length > 1 ? 's' : ''}${x.fresh ? ' + a new table' : ''}</button>`).join(' ');
   document.querySelectorAll('[data-task]').forEach(b => b.addEventListener('click', () => openTask(+b.dataset.task)));
 }
 document.getElementById('exec').addEventListener('click', () => play());
-document.getElementById('save').addEventListener('click', () => { PQS.save(); say('💾 Saved as results.grid (in the game: reply to the person with it)'); });
+document.getElementById('save').addEventListener('click', () => {
+  PQS.save(); saved.add(task); drawTasks(); const next = TASKS.findIndex((x, i) => !saved.has(i));
+  say(next < 0 ? '💾 Saved. All done!' : `💾 Saved. Next: ${next + 1}. ${TASKS[next].who}, at the top`);
+  if (parent !== self) parent.postMessage({ saved: saved.size, of: TASKS.length }, '*');
+});
 // Execute hotkeys, like the real studio: Alt+X, Ctrl+Enter (and F5)
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
