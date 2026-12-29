@@ -1,0 +1,94 @@
+/* The physical monitor and the sticky notes stuck on it (above the game screen). */
+body { background: radial-gradient(ellipse at 50% 40%, #3a3a3f, #141416 75%); }
+#monitor {
+  position: absolute; left: 0; top: 0; width: 1400px; height: 830px; transform-origin: 0 0;
+  border-radius: 26px; background: linear-gradient(180deg, #d9d4c7, #bdb7a8 70%, #a9a394);
+  box-shadow: inset 0 2px 0 #f2eee4, inset 0 -6px 12px rgba(0, 0, 0, 0.25), 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+#monitor #stage { box-shadow: 0 0 0 6px #2b2b2b, 0 0 0 8px #8c8778; border-radius: 4px; }
+.bezel-brand { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font: bold 15px "Trebuchet MS", Verdana, sans-serif; letter-spacing: 4px; color: #7a7466; text-shadow: 0 1px 0 #eee8da; }
+.bezel-brand span { font-weight: normal; letter-spacing: 1px; font-size: 12px; margin-left: 8px; }
+.bezel-led { position: absolute; right: 70px; bottom: 28px; width: 10px; height: 10px; border-radius: 50%; background: #5cff6a; box-shadow: 0 0 8px #5cff6a; }
+
+#notes { position: absolute; inset: 0; pointer-events: none; z-index: 20000; }
+.mnote {
+  position: absolute; pointer-events: auto; width: 150px; min-height: 90px; padding: 14px 10px 10px;
+  background: linear-gradient(170deg, #fff8a0, #ffef6a); color: #222; font-family: "Comic Sans MS", "Segoe Print", cursive;
+  box-shadow: 2px 6px 10px rgba(0, 0, 0, 0.35); transform: rotate(var(--rot)); cursor: grab; user-select: none;
+  border-bottom-right-radius: 18px 6px;
+}
+.mnote .tape { position: absolute; top: -9px; left: 50%; width: 56px; height: 18px; margin-left: -28px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0, 0, 0, 0.08); transform: rotate(-4deg); }
+.mnote.lift { cursor: grabbing; box-shadow: 6px 14px 22px rgba(0, 0, 0, 0.45); z-index: 2; }
+/* a new note slides in slowly from the side of the monitor and fades in (Josh, Nov 6: "a little slower") */
+.mnote.arrive { animation: notein 1.3s cubic-bezier(0.22, 1, 0.36, 1); }
+/* a new task note whose words fly over from the email (Josh, Nov 11; Notes.flyIn): it comes in faster, the words land on it */
+.mnote.arrive-fast { animation: notein 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.note-fly { position: absolute; z-index: 5; pointer-events: none; white-space: nowrap; transform-origin: 0 0;
+  transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); }
+.mnote .ink-in { animation: inkin 0.3s ease-out; }
+@keyframes inkin { from { opacity: 0; } }
+@keyframes notein { 0% { transform: translateX(140px) rotate(calc(var(--rot, 0deg) + 14deg)); opacity: 0; } 40% { opacity: .85; } 100% { opacity: 1; } }
+.mnote.done::after { content: "\2714"; position: absolute; right: 6px; top: 2px; font-size: 34px; color: #2E8B38; font-family: sans-serif; animation: stampin 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.mnote.peel { animation: peel 1.1s ease-in forwards; }
+@keyframes peel { 30% { transform: rotate(calc(var(--rot) + 12deg)) translateY(-6px); } 100% { transform: rotate(40deg) translateY(500px); opacity: 0; } }
+.mn-who { font-size: 13px; }
+.mn-who span { font-size: 10px; color: #6b6200; }
+.mn-subj { font-size: 11px; color: #555; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mn-see { font-size: 13px; color: #8a2a1a; margin-top: 6px; }
+.mnote .st-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mnote .st-ico, .mnote .st-ico svg { width: 24px; height: 24px; display: block; }
+.mnote .st-color { width: 22px; height: 22px; border: 2px solid #222; display: block; }
+.mnote .st-field { text-align: center; font-weight: bold; font-size: 14px; margin-top: 2px; }
+.mnote .st-marks { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 4px; }
+.st-mark { font-size: 10px; font-family: Verdana, sans-serif; background: rgba(0, 0, 0, 0.08); padding: 0 4px; border-radius: 3px; }
+.st-mark.pop { background: none; font-size: 12px; }
+.st-vibe { font-size: 46px; text-align: center; font-weight: bold; line-height: 1; }
+.mnote .st-old { opacity: 0.5; position: relative; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px dashed #A99A00; }
+.mnote .st-old::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; border-top: 3px solid var(--dirty); transform: rotate(-12deg); }
+.mnote.todo { width: 200px; }
+.todo-title { font-weight: bold; font-size: 17px; text-align: center; margin-bottom: 4px; letter-spacing: 2px; }
+.todo-row { padding: 1px 0; display: flex; gap: 6px; align-items: center; position: relative; font-size: 13px; }
+.todo-ico { width: 18px; text-align: center; font-family: sans-serif; }
+.todo-row.done { color: #6b6200; }
+.todo-row.done::after { content: ""; position: absolute; left: 22px; right: 4px; top: 50%; border-top: 2px solid var(--clean); animation: strike 0.35s ease-out both; transform-origin: left; }
+@keyframes strike { from { transform: scaleX(0); } }
+.mnote.pw { width: 170px; min-height: 60px; }
+.mnote.pc { width: 140px; min-height: 60px; }
+.mnote.pc .pc-code { font-size: 20px; font-weight: bold; letter-spacing: 1px; }
+.pws-label { font-size: 12px; color: #6b6200; }
+.pws-text { font-size: 16px; font-weight: bold; word-break: break-all; }
+
+/* handwritten notes: words only, real ink */
+.mnote { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: #1d2a5c; }
+.mnote .hw { font-size: 15px; line-height: 1.3; margin-top: 4px; transform: rotate(-1deg); }
+.mnote .hw.big { font-size: 30px; text-align: center; letter-spacing: 3px; }
+.mnote .hw.small { font-size: 12px; text-align: center; }
+.mnote .hw.see { color: #8a2a1a; text-decoration: underline wavy; }
+/* Every task note names its file; a "real job" hint line in red pen (Josh, Nov 8 audit). */
+.mnote .hw-file { font: bold 10px "Courier New", monospace; color: #234; background: rgba(255,255,255,.45); padding: 0 3px; margin: -2px 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mnote .hw.hint { color: #B0201A; font-weight: bold; margin-bottom: 3px; }
+.mnote .hw.old { color: #777; text-decoration: line-through; text-decoration-color: #c0392b; text-decoration-thickness: 2px; font-size: 13px; }
+.mnote .ink { font-weight: bold; text-decoration: underline; text-decoration-thickness: 2px; }
+.mnote .todo-title { font-weight: bold; font-size: 15px; text-align: left; letter-spacing: 0; text-decoration: underline; }
+.mnote .todo-row { font-size: 13px; }
+.mnote .todo-row.done { color: #777; }
+.mnote .todo-row.done::after { left: 0; border-top-color: #1d2a5c; transform: rotate(-2deg); }
+
+/* a first-time task's steps (t1), with the apps' real logos inline */
+.mnote .hw-steps { margin: 2px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.25; }
+.mnote .hw-steps li { margin-bottom: 2px; }
+/* a task note's line, crossed off with a pen stroke once your work matches it (js/notes.js cross()) */
+.mnote .hw-ln { position: relative; display: inline-block; }
+.mnote .hw-ln.done { color: #777; }
+/* The stroke (Josh, Nov 9: it didn't look drawn, and a wrapped step got one line between its lines of text): a wobbly
+   pen line painted behind the words themselves (.hw-tx is inline, so every line of text gets its own stroke, end to
+   end). Two wobbles, alternating, so neighbors don't match. */
+.mnote .hw-ln .hw-tx { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 2px; margin: 0 -2px; }
+.mnote .hw-ln.done .hw-tx { background: no-repeat 0 62% / 100% 0.62em; animation: strikepen 0.35s ease-out both;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5 C 10 3.5, 19 7.5, 31 5 S 52 3, 66 5.5 S 86 3.5, 99 4.5' fill='none' stroke='%231d2a5c' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+.mnote .hw-ln.done:nth-of-type(even) .hw-tx {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 14 6.5, 24 3, 38 5.5 S 60 7, 74 4.5 S 90 6.5, 99 5.5' fill='none' stroke='%231d2a5c' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+@keyframes strikepen { from { background-size: 0% 0.62em; } }
+.mnote li.hw-ln { display: list-item; }
+.mnote .app-inline svg { width: 15px; height: 15px; }
+.mnote .app-inline b { font-weight: bold; }

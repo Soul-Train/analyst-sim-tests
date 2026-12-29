@@ -1,0 +1,126 @@
+/* End of day, one week later, Weekly Impact Report, pay stub */
+#payday {
+  position: absolute; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2B1B55, #0B0820 70%); color: #fff; animation: pdfade 0.8s ease-out;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+@keyframes pdfade { from { opacity: 0; } }
+.pd-card { text-align: center; animation: pdfade 0.6s ease-out; }
+.pd-big { font-size: 64px; font-weight: bold; }
+.pd-big.italic { font-style: italic; font-size: 52px; }
+.pd-sub { font-size: 20px; opacity: 0.8; margin-top: 8px; }
+
+.pd-report {
+  width: 820px; height: 660px; display: flex; flex-direction: column; gap: 10px; padding: 22px 28px;
+  border-radius: 18px; background: linear-gradient(160deg, #fffefa, #f4eeff); color: #222;
+  box-shadow: 0 0 60px rgba(160, 120, 255, 0.5);
+}
+.pd-head { display: flex; align-items: center; gap: 14px; }
+.pd-logo { font-size: 40px; }
+.pd-title {
+  font-size: 30px; font-weight: bold;
+  background: linear-gradient(90deg, #ff4fa3, #ffb347, #e0b800, #2fbf6a, #2fa8e8, #8a5bff, #ff4fa3);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: rainbow 4s linear infinite;
+}
+.pd-who { font-size: 13px; color: #666; }
+.pd-lines { flex: 1; min-height: 0; max-height: 330px; overflow-y: auto; padding-right: 6px; }
+.pd-line { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; padding: 6px 0; border-bottom: 1px dashed #D8CFF0; animation: pdline 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pdline { from { opacity: 0; transform: translateX(-20px) scale(1.05); } }
+.pd-check { color: #2fbf6a; font-weight: bold; }
+.pd-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pd-meters:empty { display: none; }
+.meter-card.big .m-title { font-size: 20px; }
+.meter-card.big .m-track { height: 16px; }
+.pd-rating { font-size: 18px; text-align: center; min-height: 34px; }
+.pd-actions { text-align: center; min-height: 48px; }
+.pd-btn { height: 46px; font-size: 18px; font-weight: bold; padding: 0 22px; }
+
+.pd-stub { width: 520px; background: #F7F3E3; color: #111; padding: 24px 30px; font-family: "Courier New", monospace; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); animation: pdfade 0.5s; }
+.pd-stub-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed #555; padding-bottom: 8px; margin-bottom: 8px; }
+.pd-stub-head span { font-size: 12px; }
+.pd-stub table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.pd-stub td { padding: 4px 0; }
+.pd-stub td:last-child { text-align: right; }
+.pd-stub tr.zero { color: #888; }
+.pd-stub tr.pizza td { color: #C0392B; font-weight: bold; }
+.pd-stub tr.bonus td { color: #1E7B34; font-weight: bold; }
+.pd-stub tr.minus td { color: #C0392B; font-weight: bold; }
+.pd-stub td small { font-size: 11px; font-weight: normal; color: #666; }
+.pd-stub tr.net td { border-top: 2px solid #111; font-weight: bold; font-size: 20px; padding-top: 8px; }
+.pd-fine { font-size: 12px; color: #555; margin: 14px 0; line-height: 1.4; }
+.pd-stub .pd-btn { font-family: Tahoma, Verdana, sans-serif; }
+
+/* highlight reel */
+.pd-reel { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: pointer; text-align: center; padding: 10px 30px; }
+.pd-reel[hidden] { display: none; }
+.pd-reel-line { font-size: 26px; line-height: 1.35; font-weight: bold; color: #2a1f55; }
+.pd-reel-n { font-size: 13px; color: #888; }
+.pd-reel.pop .pd-reel-line { animation: pdline 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pd-reel-btns { display: flex; gap: 8px; justify-content: center; }
+.pd-reel-btns[hidden] { display: none; }
+.pd-reel-btns .bevel-btn { height: 30px; font-weight: bold; min-width: 90px; }
+.pd-line.static { animation: none; font-size: 17px; }
+.pd-line.small { font-size: 14px; }
+.pd-full { margin-top: 8px; font-size: 14px; }
+.pd-full summary { cursor: pointer; color: #5B3FA0; font-weight: bold; padding: 4px 0; }
+
+/* end-of-day performance check-in: one career bar with ticks (js/career.js) */
+.pd-lines { max-height: none; }   /* fixed-height report: lines stack down from the top, nothing re-centers */
+.pd-career:empty { display: none; }
+.pd-career { padding: 8px 12px 6px; border-radius: 12px; background: #fff; border: 1px solid #D8CFF0; }
+.cr-head { font-weight: bold; font-size: 16px; color: #2a1f55; display: flex; justify-content: space-between; }
+.cr-head span { font-weight: normal; font-size: 13px; color: #666; }
+.cr-row { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+.cr-badge { width: 210px; flex: none; }
+.cr-barwrap { flex: 1; position: relative; padding: 0 30px 0 10px; }
+.cr-labels { position: relative; height: 18px; }
+.cr-lab { position: absolute; transform: translateX(-50%); font-size: 12px; font-weight: bold; color: #b9b3c9; white-space: nowrap; }
+.cr-lab[data-at="0"] { transform: none; }
+.cr-lab.got { color: #5B3FA0; }
+.cr-track { position: relative; height: 18px; border-radius: 9px; background: #ECE7F7; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2); }
+.cr-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px;
+  background: linear-gradient(90deg, #ff4fa3, #ffb347, #e0b800, #2fbf6a, #2fa8e8, #8a5bff); background-size: 760px 100%; }
+.cr-tick { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; }
+.cr-msg { min-height: 34px; margin-top: 6px; font-size: 15px; display: flex; align-items: center; gap: 12px; }
+.cr-stamp { font-size: 15px; white-space: nowrap; }
+.cr-raise { color: #2fbf6a; font-weight: bold; font-size: 14px; white-space: nowrap; }
+
+/* Day 10: the application's answer (js/careers.js) */
+.pd-offer:empty { display: none; }
+.pd-career, .pd-strengths, .pd-offer { flex: none; }   /* the line list shrinks (and scrolls) instead */
+.pd-offer { padding: 6px 12px 8px; border-radius: 12px; background: #fff; border: 1px solid #D8CFF0; animation: pdline 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pdo-line { font-size: 14px; margin-top: 3px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.pdo-line small { color: #666; }
+.pdo-yes { color: #1E7B34; font-weight: bold; }
+.pdo-no { color: #C0392B; font-weight: bold; }
+
+/* Friday: "Strengths observed" (the leanings, js/career.js), three thin rainbow bars in one row */
+.pd-strengths { padding: 6px 12px 8px; border-radius: 12px; background: #fff; border: 1px solid #D8CFF0; }
+.pd-strengths .cr-head { margin-bottom: 4px; }
+.pd-strengths { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 14px; }
+.pd-strengths .cr-head { grid-column: 1 / -1; }
+.st-row { display: flex; flex-direction: column; gap: 3px; }
+.st-name { font-size: 13px; font-weight: bold; color: #5B3FA0; white-space: nowrap; }
+.st-track { height: 10px; border-radius: 5px; background: #ECE7F7; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+.st-fill { height: 100%; width: 0; border-radius: 5px; transition: width 1s cubic-bezier(0.3, 1.2, 0.5, 1);
+  background: linear-gradient(90deg, #ff4fa3, #ffb347, #e0b800, #2fbf6a, #2fa8e8, #8a5bff); background-size: 240px 100%; }
+
+/* the rating: a locked dropdown in the HR system (not a rubber stamp) */
+.pd-rating { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: Tahoma, Verdana, sans-serif; font-size: 16px; }
+.rt-select { display: inline-flex; align-items: center; min-width: 260px; height: 28px; background: #fff; padding: 0 0 0 8px; font-weight: bold; text-align: left; color: #111;
+  border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; }
+.rt-val { flex: 1; }
+.rt-arrow { width: 20px; height: 22px; margin: 0 1px; display: flex; align-items: center; justify-content: center; background: #C0C0C0; border: 2px solid; border-color: #fff #808080 #808080 #fff; font-size: 11px; }
+.rt-select.locked { background: #E4E1D8; color: #555; }
+.pd-rating.low .rt-select.locked { color: #B3221B; }
+.rt-lock { font-size: 15px; min-width: 90px; text-align: left; }
+.cr-sys { display: inline-flex; align-items: center; gap: 6px; font-family: Tahoma, Verdana, sans-serif; font-size: 13px; color: #333; white-space: nowrap; animation: pdline 0.35s; }
+.cr-field { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; padding: 2px 8px; font-size: 14px; }
+
+/* Two columns, so the whole day fits on one screen. Each line has its own emoji. */
+.pd-lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: start; overflow-y: auto; }
+.pd-line.struck s { text-decoration: line-through; text-decoration-color: #D9342B; text-decoration-thickness: 2px; color: #888; }
+.pd-line.struck .pd-why { color: #D9342B; font-size: 12px; margin-left: 6px; font-style: italic; }
+.pd-line.tph { font-weight: bold; }
+.pd-line { font-size: 14px; padding: 4px 0; gap: 8px; line-height: 1.3; }
+.pd-line .pd-check { font-size: 17px; width: 22px; flex: none; text-align: center; }

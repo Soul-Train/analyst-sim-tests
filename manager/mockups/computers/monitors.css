@@ -1,0 +1,9 @@
+/* A better monitor with each job (Josh, Dec 25). Each one is a drawing (css/frames/*.svg) around the same screen, so nothing in the game moves.
+   Intern = today's beige monitor, unchanged. */
+:is(.os-analyst, .os-senior, .os-manager, .os-engineer) #monitor { background-size: 1400px 830px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+:is(.os-analyst, .os-senior, .os-manager, .os-engineer) #monitor #stage { border-radius: 0; box-shadow: none; }
+:is(.os-analyst, .os-senior, .os-manager, .os-engineer) #monitor :is(.bezel-brand, .bezel-led) { display: none; }
+.os-analyst #monitor { background-image: url(frames/analyst.svg); border-radius: 24px; }
+.os-senior #monitor { background-image: url(frames/senior.svg); border-radius: 18px; }
+.os-manager #monitor { background-image: url(frames/manager.svg); border-radius: 26px; }
+.os-engineer #monitor { background-image: url(frames/engineer.svg); border-radius: 7px; }

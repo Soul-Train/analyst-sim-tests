@@ -1,0 +1,83 @@
+/* The offer letter (js/offer.js): black screen, one scrolling page, a signature pad. One look throughout
+   (Josh, Nov 6): one typeface, blurry legalese with yellow highlights, ink blue for anything you do, yellow tabs. */
+#offer { position: absolute; inset: 0; z-index: 9660; background: #000; display: flex; align-items: flex-start; justify-content: center;
+  --ink: #1a2a8a; --text: #222; --soft: #777; --paper: #fbfaf4; --yellow: #ffd23f; --hi: #fff09a; }
+#offer.out .of-paper, #offer.out .of-tab { opacity: 0; transition: opacity 1.6s ease-in; }
+.of-paper { position: relative; width: 640px; height: 680px; margin-top: 20px; overflow-y: auto; box-sizing: border-box; padding: 30px 64px 40px 52px;
+  background: var(--paper); color: var(--text); font: 13px/1.45 Georgia, 'Times New Roman', serif;
+  box-shadow: 0 10px 40px rgba(255,255,255,.08); transform: translateY(740px); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+#offer.show .of-paper { transform: none; }
+
+.of-head { text-align: center; border-bottom: 1px solid var(--text); padding-bottom: 8px; margin-bottom: 14px; }
+.of-logo { font: bold 28px Arial, sans-serif; letter-spacing: 8px; }
+.of-tag { font-style: italic; color: var(--soft); }
+.of-title { text-align: center; font-size: 20px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px; }
+.of-h { font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 18px 0 6px; }
+.of-p { margin: 0 0 8px; }
+.of-note { font-size: 10px; color: var(--soft); }
+.of-tpl { font-family: 'Courier New', monospace; background: #eee; padding: 0 3px; }
+
+/* blurred legalese (a text shadow, so the highlights inside stay sharp) */
+.of-blur { font-size: 10px; line-height: 1.6; color: transparent; text-shadow: 0 0 3.4px rgba(40, 40, 40, .7); text-align: justify; margin: 0 0 8px; user-select: none; }
+.of-hi { color: var(--text); text-shadow: none; background: var(--hi); padding: 0 2px; font-size: 12px; }
+
+/* key facts, bonus rates */
+.of-facts { margin: 0 0 10px 16px; }
+.of-facts div { display: flex; gap: 10px; }
+.of-facts span { flex: none; width: 140px; color: var(--soft); }
+.of-facts.of-key { margin-left: 60px; }
+
+/* the three meters */
+.of-meters { display: flex; gap: 18px; margin: 12px 0; padding: 10px 0; border-top: 1px solid var(--text); border-bottom: 1px solid var(--text); }
+.of-mcol { flex: 1; }
+.of-mword { font: bold 18px Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.of-mcol .of-blur { margin: 2px 0 0; text-align: left; }
+
+/* boxes to tick */
+.of-ticks .of-note { margin: 4px 0; }
+.of-tick { display: flex; align-items: flex-start; gap: 10px; padding: 3px 6px; margin: 0 -6px; cursor: pointer; border-radius: 3px; }
+.of-tick:hover { background: #f0eedf; }
+.of-tbox { flex: none; width: 13px; height: 13px; margin-top: 2px; border: 1px solid var(--text); background: #fff; text-align: center; font: 12px/10px Arial, sans-serif; color: var(--ink); }
+.of-tick.on .of-tbox::after, .of-tbox.on::after { content: "✔"; }
+.of-tick.miss { background: #fbe3dc; animation: of-nudge .4s; }
+@keyframes of-nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.of-all { color: var(--ink); font-weight: bold; }
+.of-welcome { margin-top: 16px; }
+
+/* the tabs in the right margin */
+.of-tab { position: absolute; right: 0; border: 0; cursor: pointer; background: var(--yellow); color: #222; font: bold 10px Arial, sans-serif; letter-spacing: 1px;
+  padding: 6px 8px 6px 18px; clip-path: polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%); }
+.of-tab:hover { filter: brightness(1.08); }
+.of-tab.gone { display: none; }
+
+/* signature */
+.of-signbox { margin-top: 12px; }
+.of-check { margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
+.of-padwrap { position: relative; width: 520px; height: 120px; background: #fff; border: 1px solid #ccc; }
+.of-pad { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.of-x { position: absolute; left: 10px; bottom: 22px; font-size: 18px; color: #444; pointer-events: none; }
+.of-line { position: absolute; left: 32px; right: 14px; bottom: 26px; border-bottom: 1px solid #333; pointer-events: none; }
+.of-hint { position: absolute; left: 0; right: 0; top: 34px; text-align: center; color: var(--ink); pointer-events: none; animation: of-pulse 1.4s infinite; }
+.of-hint.gone { display: none; }
+@keyframes of-pulse { 50% { opacity: .35; } }
+.of-under { display: flex; justify-content: space-between; width: 520px; font-size: 10px; color: var(--soft); margin-top: 2px; }
+.of-counter { margin-top: 10px; font-size: 10px; color: var(--soft); display: flex; align-items: baseline; gap: 10px; }
+.of-vsig { font: italic 26px 'Brush Script MT', 'Segoe Script', cursive; color: var(--ink); }
+.of-msg { min-height: 18px; margin: 8px 0; font-weight: bold; color: var(--ink); }
+.of-btns { display: flex; gap: 8px; align-items: center; }
+.of-btns .bevel-btn { font-size: 13px; padding: 5px 12px; }
+.of-btns .of-decline { font-size: 10px; padding: 2px 6px; color: #666; }
+.of-btns .of-accept { margin-left: auto; font-weight: bold; padding: 7px 18px; }
+
+/* Josh's one-off editor (tests/offer-editor.html) */
+.of-editbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 6px 14px; background: #222; color: #eee; font: 12px Tahoma, sans-serif; }
+.of-editbar label { display: flex; gap: 4px; align-items: center; }
+.of-status { color: #9fd; }
+#offer.unblur .of-blur { color: var(--text); text-shadow: none; }
+#offer.editing .of-paper { transform: none; transition: none; height: 660px; margin-top: 10px; }
+.of-paper[contenteditable] { outline: none; cursor: text; }
+.of-paper[contenteditable] .of-blur { user-select: text; }
+
+.of-skip { position: absolute; right: 24px; bottom: 30px; font-size: 13px; }
+.of-skip small { font-size: 10px; color: #555; }
+.of-skip.gone { display: none; }

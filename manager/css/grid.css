@@ -1,0 +1,199 @@
+/* Grid: spreadsheet app */
+.grid-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.grid-toolbar {
+  display: flex; align-items: center; gap: 8px;
+  height: 26px; padding: 2px 4px; flex: none;
+}
+.grid-toolbar .bevel-btn { height: 22px; font-size: 12px; font-weight: bold; padding: 0 8px; }
+.grid-toolbar .send-back { flex: none; white-space: nowrap; }
+.grid-toolbar .save-btn.needed, .grid-toolbar .send-back.needed { background: var(--warn); animation: pulse 0.6s ease-in-out infinite alternate; }
+.grid-status .saved-state { color: var(--clean); font-weight: bold; }
+.grid-status .saved-state.unsaved { color: var(--dirty); }
+.grid-toolbar .namebox { width: 60px; height: 20px; background: #fff; padding: 1px 4px; font-size: 12px; }
+.grid-toolbar .fx { font-style: italic; font-weight: bold; color: var(--mid); }
+.grid-toolbar .formula { flex: 1; height: 20px; background: #fff; padding: 1px 6px; font-size: 12px; overflow: hidden; white-space: nowrap; }
+
+.grid-scroll { flex: 1; min-height: 0; background: #fff; overflow: auto; margin: 2px; position: relative; }   /* relative: the selection box (.sel-box) is placed inside it */
+
+table.sheet { border-collapse: collapse; table-layout: fixed; }
+.sheet th, .sheet td {
+  border: 1px solid #A0A0A0;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet th {
+  background: var(--body);
+  font-weight: normal;
+  border-color: var(--mid) var(--dark) var(--dark) var(--mid);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  transition: background 0.3s, color 0.3s;
+}
+.sheet th.rowh { position: static; width: 40px; text-align: center; }
+.sheet th.corner { position: sticky; left: 0; z-index: 3; }
+.sheet th.colh.done { background: var(--clean); color: #fff; font-weight: bold; }
+.sheet td.fieldname { background: #E8E8E8; font-weight: bold; }
+.sheet td.num { text-align: right; }
+
+/* dirty cells */
+.sheet td.dirty {
+  background: #F3B4B0;
+  color: #7A0F0A;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--dirty);
+}
+.sheet td.dirty:hover { background: #F7C9C6; }
+.sheet td.dirty:active { transform: scale(0.96); }
+.sheet td.dirty.badge::after {          /* corner mark on "text dates" etc */
+  content: ""; float: right; margin: -8px -8px 0 0;
+  border-top: 9px solid var(--dirty); border-left: 9px solid transparent;
+}
+
+/* problems that need the fix wheel (hold + drag) or typing (double-click): their own color and corner icon */
+.sheet td.dirty[data-k] { position: relative; padding-right: 22px; }
+.sheet td.dirty[data-k]::after { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 13px; }
+.sheet td.k-merge   { background: #D3E6FA; color: #0F4C8A; box-shadow: inset 0 0 0 2px #1F78D1; }
+.sheet td.k-merge::after   { content: "\1F517"; }
+.sheet td.k-map     { background: #FBE3CC; color: #8A4B0C; box-shadow: inset 0 0 0 2px #E67E22; }
+.sheet td.k-map::after     { content: "\1F5C2"; }
+.sheet td.k-split   { background: #CFF0EC; color: #0B6E66; box-shadow: inset 0 0 0 2px #13A89E; }
+.sheet td.k-split::after   { content: "\2702"; }
+/* the cell a split goes INTO: just an empty cell (one problem = one cell to hold: the colored one) */
+.sheet td.k-splitto { background: #fff; box-shadow: none; padding-right: 4px; cursor: default; }
+.sheet td.k-splitto::after { content: none; }
+/* the real row's gap (merge): just an empty cell, so the near-duplicate row is the one place to hold */
+.sheet td.k-mergegap { background: #fff; box-shadow: none; padding-right: 4px; cursor: default; }
+.sheet td.k-mergegap::after { content: none; }
+.sheet td.k-outlier { background: #E8D4F2; color: #5B2378; box-shadow: inset 0 0 0 2px #8E44AD; }
+.sheet td.k-outlier::after { content: "\1F4C8"; }
+/* a blank to type in: bright, so it reads as "type here" (Josh, Nov 6: the gray one didn't stand out) */
+/* Pink, with a big pencil in the middle (Josh, Nov 9: the yellow-orange one was "way too similar" to the orange
+   Category cells, and the small pencil in the corner didn't set it apart). */
+.sheet td.k-missing { background: #FFE0EE; color: #8A1050; font-weight: bold; box-shadow: inset 0 0 0 2px #D6338A;
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(214, 51, 138, .16) 6px 8px); cursor: text; }
+.sheet td.dirty.k-missing::after { content: "\270F"; left: 50%; right: auto; transform: translate(-50%, -50%); font-size: 19px; line-height: 1; }
+.sheet td.dirty[data-k]:hover { filter: brightness(1.05); }
+.sheet td.typing { background: #FFFDE7; box-shadow: inset 0 0 0 3px #1F78D1, 0 0 8px 2px rgba(31, 120, 209, .55); position: relative; z-index: 2; }
+.sheet td.typing::after { content: none; }
+.cell-mash { letter-spacing: 1px; }
+.cell-ph { font-style: italic; color: #808080; margin-left: 2px; }   /* "type", until the first key (Josh, Dec 20) */
+.sheet td .caret { display: inline-block; width: 2px; height: 14px; background: #000; vertical-align: middle; animation: caretblink 1s steps(1) infinite; }
+@keyframes caretblink { 50% { opacity: 0; } }
+.sheet td.nudge { animation: nudge 0.35s; }
+@keyframes nudge { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+/* the cells an outlier waits for blink yellow three times (js/apps/grid.js, Josh, Nov 12) */
+.sheet td.need-first { animation: need-first 0.45s 3; }
+@keyframes need-first { 50% { background: #FFE14D; box-shadow: inset 0 0 0 2px #E0A800; } }
+.kind-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 6px; font: 12px var(--font); background: #FFFDE7; border-bottom: 1px solid var(--mid); flex: none; }
+.kind-legend .kl { padding: 1px 6px; border: 2px solid; }
+.kind-legend .kl.k-merge { background: #D3E6FA; border-color: #1F78D1; }
+.kind-legend .kl.k-map { background: #FBE3CC; border-color: #E67E22; }
+.kind-legend .kl.k-split { background: #CFF0EC; border-color: #13A89E; }
+.kind-legend .kl.k-outlier { background: #E8D4F2; border-color: #8E44AD; }
+.kind-legend .kl.k-missing { background: #fff; border-color: #888; }
+.kind-legend .kl-how { color: #555; margin-right: 8px; }
+/* selection (a row number, a column letter, or a dragged range), like a real spreadsheet */
+/* Dark gray, not blue (Josh, Nov 11: a selected column looked like the wheel's blue Merge cells). No fix kind uses
+   gray: red = click, blue = merge, orange = category, teal = split, purple = outlier, pink = blank, green = clean. */
+.sheet td.sel { outline: 2px solid #555; outline-offset: -2px; background-image: linear-gradient(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.07)); }
+.sheet th.colh.sel { background: #404040; color: #fff; }
+.sheet tr.row-sel th.rowh { background: #404040 !important; color: #fff; }
+/* A row, a column or a dragged area: ONE border around the whole thing and a gray tint, as a box over the cells
+   (Josh, Nov 11; Grid's paintSel). #555: a bit grayer than black. While still dragging: lighter, no border yet. */
+.sel-box { position: absolute; z-index: 1; pointer-events: none; box-sizing: border-box; border: 2px solid #555; background: rgba(0, 0, 0, 0.17); }
+.sel-box.live { border-color: transparent; background: rgba(0, 0, 0, 0.09); }
+.sheet th.rowh, .sheet th.colh { cursor: pointer; }
+
+/* what each fix does to the data, animated */
+.sheet tr.merging td, .sheet tr.merging th { transform: translateY(var(--dy)); opacity: 0; transition: transform 0.7s ease-in, opacity 0.6s ease-in 0.25s; position: relative; z-index: 2; }
+.sheet tr.merging td { background: #D3E6FA !important; }
+.sheet tr.merge-target td { animation: mergeglow 0.9s ease-out; }
+@keyframes mergeglow { 0%, 60% { background: #D3E6FA; box-shadow: inset 0 0 0 2px #1F78D1; } 100% { background: inherit; box-shadow: none; } }
+.sheet td.flip-out { transform: rotateX(90deg); transition: transform 0.2s ease-in; background: #FBE3CC; }
+.sheet td.flip-in { animation: flipin 0.35s ease-out; }
+@keyframes flipin { from { transform: rotateX(-90deg); background: #FBE3CC; } to { transform: none; } }
+.sheet td.pull-in { animation: pullin 0.8s ease-out; }
+@keyframes pullin { 0% { transform: translateX(26px) scale(1.15); background: #E8D4F2; color: #5B2378; } 60% { transform: translateX(-3px); } 100% { transform: none; } }
+
+/* the two rows for one person (merge): a soft shared tint; the cells that differ stand out */
+/* Josh, Nov 8: every cell in the row looks the same (merge blue) and any of them starts the merge; the cells that
+   differ from the real row are bold */
+.sheet tr.merge-pair td { background-color: #D3E6FA; color: #0F4C8A; box-shadow: inset 0 2px 0 #1F78D1, inset 0 -2px 0 #1F78D1; cursor: grab; }
+.sheet tr.merge-pair td.merge-diff { font-weight: bold; }
+.sheet tr.merge-go td { background-color: #CFE2F8 !important; }
+/* the parts that move */
+.sheet td mark.split-mark { background: #9FE3DA; color: inherit; box-shadow: 0 0 0 1px #13A89E; }
+.sheet td mark.pattern-mark { background: #E3CCF0; color: #4A1B66; font-weight: bold; padding: 0 1px; box-shadow: 0 0 0 1px #8E44AD; animation: pdline 0.25s ease-out; }
+.sheet td mark.wrong-mark { background: #F3C8F0; color: #7A0F0A; text-decoration: line-through; }
+.sheet td.col-glow { box-shadow: inset 0 0 0 2px #C9A6DD; }
+/* Category: the departments card beside the sheet (stays until your next click) */
+.dept-card { position: absolute; z-index: 8000; width: 190px; padding: 6px 8px 8px; font: 12px Tahoma, sans-serif; animation: pdline 0.3s ease-out; transition: opacity 0.6s; }
+.dept-card.fade { opacity: 0; }
+.dept-card .dc-head { font-weight: bold; margin-bottom: 4px; }
+.dept-card .dc-row { padding: 3px 4px; border-top: 1px solid #ddd; }
+.dept-card .dc-row b { display: inline-block; min-width: 70px; }
+.dept-card .dc-row span i { font-style: normal; color: #666; margin-right: 6px; }
+.dept-card .dc-row.hit { background: #FBE3CC; box-shadow: inset 0 0 0 2px #E67E22; }
+.dept-card .dc-row span i.hit { color: #8A4B0C; font-weight: bold; background: #FFF59D; padding: 0 2px; }
+/* Category: the card's orange row drifts, faint, onto the cell (js/apps/grid.js drift) */
+.cat-drift { position: absolute; z-index: 9001; pointer-events: none; box-sizing: border-box; overflow: hidden; white-space: nowrap; padding: 3px 4px;
+  font: 12px Tahoma, sans-serif; background: #FBE3CC; box-shadow: inset 0 0 0 2px #E67E22; opacity: .6;
+  transition: left .45s ease-in-out, top .45s ease-in-out, width .45s ease-in-out, height .45s ease-in-out, opacity .45s ease-in; }
+
+/* the wheel itself (on the stage, around the cursor) */
+.fix-wheel { position: absolute; z-index: 9000; pointer-events: none; }
+.fix-wheel [data-w] { transition: transform 0.08s; transform-origin: 0 0; }
+.fix-wheel [data-w].hot { transform: scale(1.1); }
+.fix-wheel [data-w].hot path { stroke-width: 4; }
+/* The slice a tutorial wants you to click (Josh, Dec 20): the tutorial's yellow glow traced along the wedge's own
+   outline, so it grows with the slice when you hover it (.hot scales the whole slice). */
+.fix-wheel [data-w].ob-pulse path { stroke: #FFD34D; stroke-width: 5; stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 6px rgba(255, 200, 0, .9)); animation: wheelglow 0.8s ease-in-out infinite alternate; }
+@keyframes wheelglow { to { stroke: #FFB800; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 12px rgba(255, 184, 0, 1)); } }
+.fix-wheel .wl { font: bold 12px Tahoma, sans-serif; fill: #fff; }
+.fix-wheel .wc { font: 10px Tahoma, sans-serif; fill: #000; }
+
+/* cleaning */
+.sheet td.flash { animation: cellflash 0.5s ease-out; }
+@keyframes cellflash {
+  0%   { background: var(--clean); color: #fff; transform: scale(1.12); box-shadow: 0 0 0 3px var(--clean); position: relative; z-index: 1; }
+  100% { background: #fff; transform: scale(1); box-shadow: none; }
+}
+.sheet td.colclean { background: #DDF3DF; transition: background 0.4s; }
+.sheet td.wave { animation: wave 0.45s ease-out both; }
+@keyframes wave {
+  0%   { background: var(--clean); color: #fff; }
+  100% { background: #DDF3DF; }
+}
+
+/* Sheet tabs along the bottom (Josh, Nov 17; Day 5's final numbers). The tab you're on is white and joined to the
+   sheet. A tab with work left is yellow with a red count, and glows while you're on another tab (Josh, Nov 18). */
+.grid-tabs { display: flex; gap: 2px; padding: 0 6px; flex: none; background: var(--face, #C0C0C0); border-top: 1px solid #808080; }
+.grid-tabs .g-tab { font: bold 13px Tahoma, sans-serif; padding: 3px 16px 4px; margin-top: -1px; background: #D8D8D8; border: 1px solid #808080;
+  border-top: none; border-radius: 0 0 6px 6px; cursor: pointer; color: #333; }
+.grid-tabs .g-tab.on { background: #fff; color: #000; padding-bottom: 6px; }
+.grid-tabs .g-tab.work { background: #FFD34D; color: #000; }
+.grid-tabs .g-tab.on.work { background: #FFF6CC; }
+.grid-tabs .g-tab.teach { animation: called 0.6s ease-in-out infinite alternate; }
+.grid-tabs .g-left { display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 4px; border-radius: 8px; background: var(--dirty, #D33);
+  color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+
+.grid-status {
+  display: flex; gap: 16px; align-items: center;
+  height: 24px; padding: 0 8px; flex: none; font-size: 13px;
+}
+.grid-status .sp { flex: 1; }
+.grid-status b.red { color: var(--dirty); }
+.grid-status b.green { color: var(--clean); }
+
+/* The first junk rows you ever see: the row number pulses and says what to do. */
+.sheet th.rowh.teach { animation: called 0.6s ease-in-out infinite alternate; position: relative; overflow: visible; }   /* visible: the tip was clipped */
+.sheet th.rowh.teach .row-tip { position: absolute; left: 100%; top: 50%; transform: translate(6px, -50%); z-index: 5; white-space: nowrap;
+  background: #FFD34D; color: #000; font: bold 12px Tahoma, sans-serif; padding: 3px 8px; border: 2px solid #000; border-radius: 4px; pointer-events: none; }
+.sheet th.rowh.teach .row-tip::before { content: "\2190 "; }

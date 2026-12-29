@@ -1,0 +1,114 @@
+/* The Manager computer: flat, light, lots of white. Same rules as css/theme-analyst.css: on when <html> has the class
+   os-manager, no JS, loaded last, and :where() keeps the originals' weight so state colors still win.
+   (The sheet with only owners and statuses is a file, not part of this theme.) */
+html.os-manager {
+  --desktop: #DDE3F4;
+  --body: #FFFFFF;
+  --face: #FFFFFF;
+  --title-a: #4A5BC4;
+  --title-b: #6C7CE0;
+  --light: #E3E6EE;
+  --mid: #7D8595;
+  --dark: #C9CEDA;
+  --edge: #E3E6EE;
+  --field: #D3D8E3;
+  --btn-edge: #D3D8E3;
+  --text: #232838;
+  --font: "Segoe UI", system-ui, sans-serif;
+  --pick: #EBEDFB;          /* the soft tint under a hovered or chosen thing */
+}
+
+/* ---------- desktop ---------- */
+:where(.os-manager) #stage { background: linear-gradient(150deg, #CFE3F7, #DAD9F4 50%, #F6DCE6); }
+:where(.os-manager) .icon { color: #232838; }
+:where(.os-manager) .icon.selected span { background: rgba(255, 255, 255, 0.75); outline: none; border-radius: 4px; }
+:where(.os-manager) .icon.selected svg { filter: none; }
+
+/* ---------- raised, sunken, buttons ---------- */
+:where(.os-manager) .bevel-out { border: 1px solid var(--edge); box-shadow: none; }
+:where(.os-manager) .bevel-in { border: 1px solid var(--field); border-radius: 4px; box-shadow: none; }
+:where(.os-manager) .bevel-btn { border: 1px solid var(--btn-edge); border-radius: 6px; background: #fff; box-shadow: none; }
+:where(.os-manager) .bevel-btn:hover:not(:disabled) { background-color: var(--pick); }
+:where(.os-manager) .bevel-btn:active:not(:disabled), :where(.os-manager) .bevel-btn.pressed { border-color: var(--btn-edge); background: #DADFF7; box-shadow: none; }
+:where(.os-manager) .bevel-btn:disabled { border-color: #E9EBF1; }
+
+/* ---------- windows and dialogs ---------- */
+:where(.os-manager) .win { padding: 0; border: 1px solid #D5D9E6; border-radius: 10px; background: #fff; box-shadow: 0 12px 34px rgba(50, 60, 110, 0.25); }
+:where(.os-manager) .win.inactive { box-shadow: 0 4px 14px rgba(50, 60, 110, 0.15); }
+:where(.os-manager) .win.maxed { border-width: 0; border-radius: 0; }
+:where(.os-manager) .win .titlebar, :where(.os-manager) .win.inactive .titlebar { height: 32px; padding: 0 4px 0 10px; background: none; color: #232838; font-weight: 600; font-size: 14px; }
+:where(.os-manager) .win.inactive .titlebar { color: #8A91A1; }
+:where(.os-manager) .win .titlebar button { width: 30px; height: 24px; color: #4C5366; font-weight: normal; font-size: 13px; line-height: 22px; border: 0; border-radius: 6px; background: none; }
+:where(.os-manager) .win .titlebar button:hover { background: var(--pick); }
+:where(.os-manager) .win .titlebar .b-close:hover { background: #E5484D; color: #fff; }
+:where(.os-manager) .win .titlebar .b-min::after { left: 10px; right: 10px; bottom: 11px; height: 1px; background: #4C5366; }
+:where(.os-manager) .win .titlebar .b-max::after { left: 10px; right: 10px; top: 7px; bottom: 7px; border: 1px solid #4C5366; border-radius: 2px; }
+:where(.os-manager) .win .content { margin-top: 0; overflow: hidden; border-radius: 0 0 9px 9px; }
+:where(.os-manager) .win.maxed .content { border-radius: 0; }
+:where(.os-manager) .modal-btns .primary { outline: none; color: #fff; border-color: var(--title-a); background: var(--title-a); }
+:where(.os-manager) .modal-btns .primary:hover:not(:disabled) { background: #3C4CB0; }
+:where(.os-manager) .modal-shade { background: rgba(60, 66, 100, 0.28); }
+:where(.os-manager) .progress i { background: var(--title-a); }
+
+/* ---------- taskbar ---------- */
+:where(.os-manager) #taskbar { border-top: 0; box-shadow: none; padding: 0 6px; gap: 6px; background: rgba(255, 255, 255, 0.82); }
+:where(.os-manager) #start-btn { color: #fff; font-weight: 600; border-color: var(--title-a); background: var(--title-a); }
+:where(.os-manager) #start-btn:hover:not(:disabled) { background: #3C4CB0; }
+:where(.os-manager) .task-tab, :where(.os-manager) .task-tab:hover:not(:disabled) { border: 0; border-radius: 6px; background: transparent; }
+:where(.os-manager) .task-tab:hover:not(:disabled) { background: #fff; }
+:where(.os-manager) .task-tab.active, :where(.os-manager) .task-tab.active:hover:not(:disabled) { font-weight: 600; background: #fff; box-shadow: inset 0 -3px 0 var(--title-a); }
+:where(.os-manager) .task-tab.flash { animation-name: os-manager-flash; }
+@keyframes os-manager-flash { 50% { background: var(--warn); } }
+:where(.os-manager) #tray { border: 0; background: none; }
+:where(.os-manager) #tray .tray-ic { border-radius: 6px; }
+:where(.os-manager) #tray .tray-ic:hover { background: #fff; }
+:where(.os-manager) #tray #clock { background: none; }
+:where(.os-manager) #fs-btn { border: 0; background: transparent; }
+
+/* ---------- notices ---------- */
+:where(.os-manager) .toast { padding: 12px 14px; border: 1px solid #D5D9E6; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(50, 60, 110, 0.25); }
+
+/* ---------- Work menu ---------- */
+:where(.os-manager) .work-menu { left: 6px; bottom: 42px; width: 260px; flex-direction: column; border: 1px solid #D5D9E6; border-radius: 10px; background: #fff; font-family: var(--font); box-shadow: 0 12px 34px rgba(50, 60, 110, 0.25); }
+:where(.os-manager) .wm-side { width: auto; writing-mode: horizontal-tb; transform: none; text-align: left; letter-spacing: 0; padding: 12px 16px 4px; font-size: 16px; font-weight: 600; color: #232838; background: none; }
+:where(.os-manager) .wm-items { padding: 6px; }
+:where(.os-manager) .wm-items hr { border-top-color: #E9EBF1; border-bottom: 0; }
+:where(.os-manager) .wm-i { padding: 8px 10px; font-size: 14px; border-radius: 6px; }
+:where(.os-manager) .wm-i:hover { background: var(--pick); color: #232838; }
+
+/* ---------- menus and lists inside apps ---------- */
+:where(.os-manager) .ins-menubar { border-bottom-color: var(--edge); }
+:where(.os-manager) .menu.open .menu-title, :where(.os-manager) .menu-title:hover { border-color: transparent; border-radius: 6px; background: var(--pick); }
+:where(.os-manager) .menu-list { border-radius: 8px; box-shadow: 0 8px 24px rgba(50, 60, 110, 0.25); }
+:where(.os-manager) .menu-list hr { border-top-color: #E9EBF1; border-bottom: 0; }
+:where(.os-manager) .menu-list button { border-radius: 6px; }
+:where(.os-manager) .menu-list button:hover, :where(.os-manager) .vis-menu button:hover { background: var(--pick); color: #232838; }
+:where(.os-manager) .flist th { border: 0; border-bottom: 1px solid var(--edge); background: #fff; color: #6B7283; }
+:where(.os-manager) .flist th:hover { background: var(--pick); }
+:where(.os-manager) .flist tr.sel td { background: var(--title-a); }
+
+/* ---------- Inbox ---------- */
+:where(.os-manager) .mrow { border-bottom-color: #EEF0F5; }
+:where(.os-manager) .mgroup { background: #F7F8FC; border-color: #EEF0F5; color: #6B7283; font-family: var(--font); }
+:where(.os-manager) .read-head { background: #fff; border-bottom-color: #EEF0F5; }
+:where(.os-manager) .attach-box, :where(.os-manager) .attach-row.in-msg { background: #F7F8FC; border-color: #E3E6EE; border-radius: 8px; }
+:where(.os-manager) .attach-head { background: none; border-bottom-color: #E3E6EE; }
+:where(.os-manager) .att-chip, :where(.os-manager) .cchip { border-color: var(--field); border-radius: 6px; }
+
+/* ---------- Grid: no up-and-down lines, just rows ---------- */
+:where(.os-manager) .sheet td { border: solid #ECEEF4; border-width: 0 0 1px; }
+:where(.os-manager) .sheet th { border: solid #ECEEF4; border-width: 0 0 1px; background: #fff; color: #8A91A1; }
+:where(.os-manager) .sheet td.fieldname { background: #F7F8FC; }
+:where(.os-manager) .grid-tabs { border-top-color: #ECEEF4; }
+:where(.os-manager) .grid-tabs .g-tab { background: #F7F8FC; border-color: #E3E6EE; }
+
+/* ---------- Power BS ---------- */
+:where(.os-manager) .chip { border: 1px solid var(--btn-edge); border-radius: 6px; background: #fff; }
+:where(.os-manager) .chip:hover { background: var(--pick); }
+:where(.os-manager) .type-btn.active { border-color: var(--title-a); background: var(--pick); box-shadow: none; }
+:where(.os-manager) .swatch { border: 0; border-radius: 8px; }
+
+/* ---------- scroll bars ---------- */
+:where(.os-manager) ::-webkit-scrollbar { width: 12px; height: 12px; }
+:where(.os-manager) ::-webkit-scrollbar-track, :where(.os-manager) ::-webkit-scrollbar-corner { background: transparent; }
+:where(.os-manager) ::-webkit-scrollbar-thumb { background: #CDD2DF; border: 3px solid #fff; border-radius: 6px; }

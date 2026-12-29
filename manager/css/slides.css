@@ -1,0 +1,95 @@
+/* Slidewinder (js/apps/slides.js) + the clipboard, drag ghost and right-click menu (js/clip.js) */
+.sw-app { display: flex; flex-direction: column; height: 100%; background: var(--body); }
+.sw-main { flex: 1; display: flex; gap: 6px; padding: 6px; min-height: 0; }
+.sw-thumbs { width: 128px; flex: none; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 8px; background: #8a8a8a; }
+.sw-thumb { position: relative; cursor: pointer; padding-left: 14px; }
+.sw-thumb .n { position: absolute; left: 0; top: 2px; font-size: 11px; color: #fff; font-weight: bold; }
+.sw-thumb.cur .sw-mini { outline: 3px solid #F2C230; }
+.sw-thumb .ok { position: absolute; right: -2px; top: -6px; font-style: normal; font-size: 16px; }
+.sw-thumb.drop-hot .sw-mini { outline: 3px dashed #2E8B38; }
+.sw-mini { width: 104px; height: 58px; background: #fff; overflow: hidden; position: relative; font-size: 7px; border: 1px solid #000; }
+.sw-mini b { display: block; padding: 2px 3px; font-size: 7px; }
+.sw-mini-body { position: absolute; left: 0; top: 0; width: 560px; height: 315px; transform: scale(0.1857); transform-origin: 0 0; margin-top: 50px; }
+.sw-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #6d6d6d; min-width: 0; }
+.sw-slide { width: 560px; height: 315px; background: #fff; position: relative; box-shadow: 4px 4px 0 rgba(0,0,0,0.4); overflow: hidden; flex: none; }
+.sw-title { height: 46px; line-height: 46px; padding: 0 16px; font-size: 22px; font-weight: bold; color: #fff; background: #1F4E99; }
+.sw-body { position: absolute; left: 0; top: 0; width: 560px; height: 315px; }
+.sw-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; line-height: 18px; font-size: 10px; color: #777; text-align: right; padding-right: 10px; pointer-events: none; }
+.sw-under { margin-top: 8px; font-size: 12px; color: #eee; }
+.sw-zone { position: absolute; left: 70px; top: 66px; width: 420px; height: 210px; border: 3px dashed #999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #555; font-size: 17px; text-align: center; padding: 10px; }
+.sw-zone small { font-size: 13px; color: #888; }
+.sw-body.drop-hot .sw-zone, .sw-body.drop-hot .sw-pic { border-color: #2E8B38; background: #E6F6E8; outline: 3px dashed #2E8B38; }
+.sw-pic { position: absolute; overflow: hidden; cursor: pointer; background: #fff; border: 1px solid #bbb; }
+.sw-pic.sel { cursor: move; outline: 2px solid #1F5FBF; }
+.sw-locked { position: absolute; right: 10px; top: 52px; font-size: 12px; font-weight: bold; color: #2E8B38; background: #E6F6E8; border: 1px solid #2E8B38; padding: 2px 6px; pointer-events: none; }
+.sw-pic-in { transform-origin: 0 0; pointer-events: none; }
+.sw-pic-in svg { width: 100%; height: 100%; }
+.sw-handle { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: #1F5FBF; border: 2px solid #fff; cursor: nwse-resize; }
+.sw-check { position: absolute; right: 14px; top: 54px; font-size: 44px; animation: sw-check 1.2s ease-out forwards; pointer-events: none; z-index: 5; }
+@keyframes sw-check { 0% { transform: scale(0.2); opacity: 0; } 20% { transform: scale(1.3); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1) translateY(-20px); opacity: 0; } }
+.sw-dots { position: absolute; left: 0; top: 0; width: 560px; height: 315px; }
+.sw-dot { cursor: crosshair; }
+.sw-dot circle { fill: #1F4E99; stroke: #000; stroke-width: 2; }
+.sw-dot:hover circle { fill: #2E8B38; }
+.sw-dot text { font: bold 18px var(--font); fill: #000; }
+.sw-line { stroke: #000; stroke-width: 5; stroke-linecap: round; cursor: pointer; }
+.sw-temp { stroke: #1F5FBF; stroke-width: 4; stroke-dasharray: 8 6; pointer-events: none; }
+.sw-prompt { font: bold 20px var(--font); fill: #555; }
+.sw-side { width: 200px; flex: none; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; }
+.sw-steps { margin: 0 0 12px; padding: 0; list-style: none; font-size: 12px; }
+.sw-steps li { padding: 3px 2px; color: #444; }
+.sw-steps li.ok { color: #2E8B38; text-decoration: line-through; }
+.sw-steps li.next { font-weight: bold; color: #000; background: #FFF59D; }
+.sw-tray { display: flex; flex-direction: column; gap: 6px; }
+.sw-tthumb { cursor: grab; border: 1px solid #999; background: #fff; padding: 3px; }
+.sw-tthumb:hover { border-color: #1F5FBF; }
+.sw-tpic { width: 176px; height: 90px; overflow: hidden; position: relative; pointer-events: none; }
+.sw-tpic > * { transform: scale(0.4); transform-origin: 0 0; width: 250%; }
+.sw-tthumb small { display: block; font-size: 11px; }
+.sw-traynone { font-size: 12px; color: #666; }
+.sw-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 16px; }
+.sw-logo svg { width: 64px; height: 64px; }
+
+/* themes */
+.th-synergy-sunset .sw-title, .sw-mini.th-synergy-sunset b { background: linear-gradient(90deg, #E67E22, #C0392B); color: #fff; }
+.th-synergy-sunset { background: #FFF4E6; }
+.th-comic-neon .sw-title, .sw-mini.th-comic-neon b { background: #FF00CC; color: #FFFF00; font-family: 'Comic Sans MS', cursive; }
+.th-comic-neon { background: #CCFFFF; }
+.sw-mini.th-corporate-blue b { background: #1F4E99; color: #fff; }
+
+/* transitions (played when you change slides) */
+.sw-slide.play.tr-fade { animation: sw-fade 0.6s; }
+.sw-slide.play.tr-star-wipe { animation: sw-star 2.4s; }
+.sw-slide.play.tr-spin-x3- { animation: sw-spin 1.6s; }
+.sw-slide.play.tr-boardroom-bounce { animation: sw-bounce 1.4s; }
+@keyframes sw-fade { from { opacity: 0; } }
+@keyframes sw-star { 0% { clip-path: polygon(50% 45%, 52% 50%, 50% 55%, 48% 50%); } 100% { clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); } }
+@keyframes sw-spin { from { transform: rotate(-1080deg) scale(0.1); } }
+@keyframes sw-bounce { 0% { transform: translateY(-400px); } 40% { transform: translateY(0); } 55% { transform: translateY(-80px); } 70% { transform: translateY(0); } 82% { transform: translateY(-25px); } 100% { transform: translateY(0); } }
+
+/* the taskbar Snip button, when the walkthrough wants it */
+#snip-btn.pulse-me { background: #FFF59D; animation: pulse 0.5s ease-in-out infinite alternate; }
+
+/* clipboard: snip toast thumbnail, drag ghost, drop targets */
+.snip-thumb { width: 90px; height: 64px; overflow: hidden; border: 1px solid #000; background: #fff; cursor: grab; flex: none; position: relative; }
+.snip-thumb > * { transform: scale(0.2); transform-origin: 0 0; width: 500%; pointer-events: none; }
+.drag-ghost { position: absolute; z-index: 9000; pointer-events: none; width: 100px; height: 70px; overflow: hidden; background: #fff; border: 2px solid #1F5FBF; opacity: 0.85; display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.drag-ghost .dg-pic { transform: scale(0.22); transform-origin: 0 0; width: 455%; }
+.drag-ghost svg { width: 28px; height: 28px; }
+.compose.drop-hot { outline: 3px dashed #2E8B38; background: #E6F6E8; }
+
+/* Properties and Rename dialogs (right-click on a file) */
+.props { display: grid; grid-template-columns: 36px 1fr; gap: 6px 10px; align-items: center; font-size: 13px; }
+.props > svg { width: 32px; height: 32px; }
+.props table { grid-column: 1 / -1; border-collapse: collapse; font-size: 13px; }
+.props td { padding: 3px 6px; vertical-align: top; }
+.props td:first-child { color: #555; width: 90px; }
+.rn-blocks { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.rn-preview { background: #fff; padding: 6px 8px; font: bold 14px var(--font); margin: 6px 0; word-break: break-all; }
+
+/* the right-click menu */
+.ctx-menu { position: absolute; z-index: 9800;   /* above dialogs (.modal-shade 9700), so Paste works in the passcode box */ min-width: 150px; padding: 3px; display: flex; flex-direction: column; }
+.ctx-menu button { text-align: left; background: none; border: none; font: 13px var(--font); padding: 5px 14px; cursor: pointer; }
+.ctx-menu button:hover:not(:disabled) { background: var(--title-a); color: #fff; }
+.ctx-menu button:disabled { color: var(--mid); text-shadow: 1px 1px 0 #fff; cursor: default; }
+.ctx-menu hr { border: none; border-top: 1px solid var(--mid); border-bottom: 1px solid #fff; margin: 3px 2px; }

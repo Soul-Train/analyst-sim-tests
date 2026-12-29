@@ -1,0 +1,98 @@
+/* Meeting: the video call */
+#meet-mini {
+  position: absolute; right: 260px; top: 12px; width: 220px; height: 130px; z-index: 4500; display: none;
+  background: #1E1E24; border-radius: 8px; border: 3px solid #555; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  flex-direction: column; overflow: hidden; cursor: move; color: #fff;
+}
+#meet-mini.show { display: flex; animation: toastin 0.25s ease-out; }
+#meet-mini.talking { border-color: #3CB043; }
+#meet-mini.called { border-color: #FFD34D; animation: called 0.4s ease-in-out infinite alternate; }
+#meet-mini .mm-head { flex: 1; display: flex; align-items: flex-end; justify-content: center; background: #34343F; overflow: hidden; }
+#meet-mini .mm-bar { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px; font-size: 12px; background: #2A2A33; }
+#meet-mini .mm-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a scripted call's step line (the Boss's welcome call), under the pop-out */
+#meet-mini .mm-tut { display: none; padding: 5px 8px; background: #fff; color: #1E1E24; font: bold 14px Tahoma, sans-serif; text-align: center; }
+#meet-mini.has-tut { height: auto; }
+#meet-mini.has-tut .mm-head { height: 90px; flex: none; }
+#meet-mini.has-tut .mm-tut { display: block; }
+.meet-app { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1E1E24; color: #fff; margin: 2px; }
+.meet-top { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: #2A2A33; font-size: 15px; flex: none; }
+.meet-top .rec { color: #FF5A50; font-size: 12px; font-weight: bold; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.meet-top .sp { flex: 1; }
+.meet-note { font-size: 13px; color: #FFD34D; }
+.meet-note.flash { animation: notefl 2.5s ease-out forwards; }
+@keyframes notefl { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.meet-main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 10px; }
+.meet-screen { flex: 1; min-width: 0; background: #000; border-radius: 6px; display: flex; flex-direction: column; padding: 8px; }
+.screen-label { font-size: 12px; color: #aaa; margin-bottom: 6px; }
+.slide { flex: 1; min-height: 0; width: 100%; }
+
+.meet-tiles { width: 400px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.tile { position: relative; background: #34343F; border-radius: 8px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: visible; border: 3px solid transparent; }
+.tile.talking { border-color: #3CB043; box-shadow: 0 0 12px rgba(60, 176, 67, 0.6); }
+.tile.hand { border-color: #F5C518; box-shadow: 0 0 14px rgba(245, 197, 24, 0.8); cursor: pointer; animation: handPulse 0.8s ease-in-out infinite alternate; }
+@keyframes handPulse { to { box-shadow: 0 0 24px rgba(245, 197, 24, 1); } }
+.tile-head { flex: 1; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.tile-name { font-size: 12px; padding: 3px 8px; background: rgba(0, 0, 0, 0.5); border-radius: 4px; margin: 0 0 6px; }
+.cam-off { width: 70px; height: 70px; border-radius: 50%; background: #555; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 18px; }
+.tile .mouth.talk { animation: talk 0.18s infinite alternate; transform-origin: 50px 70px; }
+@keyframes talk { from { transform: scaleY(0.3); } to { transform: scaleY(1.2); } }
+.bub {
+  position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; background: #fff; color: #000; border-radius: 10px;
+  padding: 4px 8px; font-size: 13px; opacity: 0; transform: translateY(6px); transition: 0.2s; pointer-events: none;
+}
+.bub.show { opacity: 1; transform: none; }
+.bub .read-line { margin: 0; line-height: 1.7; }
+.bub .sq { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 5 Q3 0 6 5 T12 5' fill='none' stroke='%23444' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.tile.you.called { border-color: #FFD34D; animation: called 0.4s ease-in-out infinite alternate; }
+@keyframes called { to { box-shadow: 0 0 22px #FFD34D; } }
+.callout-ring { display: none; position: absolute; inset: -6px; border-radius: 10px; border: 4px solid #FFD34D; pointer-events: none; }
+.tile.you.called .callout-ring { display: block; animation: ringdown 6s linear forwards; }
+@keyframes ringdown { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
+
+.meet-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #2A2A33; flex: none; }
+.meet-bar .sp { flex: 1; }
+.bar-sep { width: 1px; height: 30px; background: #555; margin: 0 6px; }
+.mic-btn { height: 46px; min-width: 130px; border-radius: 23px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; background: #3A3A46; color: #fff; }
+.mic-btn.muted { background: #D9342B; animation: pulse 0.7s ease-in-out infinite alternate; }
+.canned { height: 40px; padding: 0 16px; border-radius: 20px; border: 2px solid #5A5A6E; background: #34343F; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+.canned:hover { background: #4A4A5A; }
+.meet-app.callout .canned { border-color: #FFD34D; box-shadow: 0 0 10px rgba(255, 211, 77, 0.6); }
+.leave-btn { height: 40px; padding: 0 20px; border-radius: 20px; border: none; background: #A01A12; color: #fff; font-weight: bold; cursor: pointer; font-size: 15px; }
+
+/* no slides: just faces. Crowd calls: a wall of tiny tiles. */
+.meet-app.no-deck .meet-tiles { width: auto; flex: 1; grid-template-columns: repeat(3, 1fr); }
+.meet-app.no-deck .tile { height: 230px; }
+.meet-app.crowd .meet-tiles { grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.meet-app.crowd .tile { height: 96px; border-width: 2px; }
+.meet-app.crowd .tile-name { font-size: 10px; margin-bottom: 3px; padding: 1px 4px; max-width: 95%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meet-app.crowd .cam-off { width: 40px; height: 40px; font-size: 13px; margin-bottom: 6px; }
+.meet-app.crowd .bub { font-size: 11px; left: 2px; right: 2px; }
+.meet-count { font-size: 12px; color: #ccc; }
+/* a guest who pops onto the call (Day 4: Stapley). Hidden until the script brings them in, then a hop and a wave. */
+.tile.guest { display: none; background: #FFF6D8; border-color: #D9342B; }
+.tile.guest.in { display: flex; }
+.tile.guest.kevin { background: #2A2A36; border-color: #C2187A; }   /* Day 5: Kevin, MegaSynergy Holdings: a tile nobody knows */
+.tile.guest .tile-name { color: #fff; }
+.tile.guest .sp-tile { align-items: center; }
+.tile.guest .sp-tile svg { width: 120px; height: 96px; }
+.tile.guest.wave .sp-tile svg { animation: sp-wave 0.5s ease-in-out 4 alternate; transform-origin: 50% 90%; }
+@keyframes sp-wave { from { transform: rotate(-12deg) translateY(0); } to { transform: rotate(12deg) translateY(-8px); } }
+.cam-btn { height: 46px; min-width: 130px; border-radius: 23px; border: none; font-size: 15px; font-weight: bold; cursor: pointer; background: #3A3A46; color: #fff; }
+.cam-btn.off { background: #5A2A2A; }
+
+/* The first meeting's tutorial steps: big, bright, and they stay up (Josh, Nov 6) */
+.meet-tut { margin: 6px 10px 0; padding: 8px 14px; border-radius: 8px; background: #FFD34D; color: #1E1E24; font: bold 18px Tahoma, sans-serif; text-align: center; }
+.meet-tut:empty { display: none; }
+.meet-tut.pop { animation: tutpop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes tutpop { from { transform: scale(0.94); opacity: 0.4; } }
+
+/* app icons and the little _ button inside a scripted call's step line (the Boss's welcome call) */
+.tut-app, .meet-tut .app-inline, #meet-mini .app-inline { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px 0 2px; margin: 0 1px; background: #fff; border: 1px solid #1E1E24; border-radius: 4px; vertical-align: -3px; line-height: 1.2; }
+.tut-app svg, .meet-tut .app-inline svg { width: 20px; height: 20px; }
+.tut-app b, .app-inline b { font-size: 0.9em; }
+#meet-mini .tut-app svg, .meet-tut .app-inline svg { width: 15px; height: 15px; }
+.tut-min { display: inline-block; width: 18px; height: 16px; line-height: 10px; text-align: center; font: bold 13px Tahoma, sans-serif; color: #000; background: var(--body, #C0C0C0);
+  border: 1px solid; border-color: #fff #404040 #404040 #fff; vertical-align: 1px; }

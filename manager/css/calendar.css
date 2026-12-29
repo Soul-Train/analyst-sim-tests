@@ -1,0 +1,28 @@
+/* Calendar: week view */
+.cal-app { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; margin: 2px; overflow: auto; }
+.cal-head { display: flex; flex: none; border-bottom: 2px solid #999; background: #EEE; position: sticky; top: 0; z-index: 3; }
+.cal-gut { width: 56px; flex: none; }
+.cal-day { width: 128px; text-align: center; font-weight: bold; padding: 6px 0; font-size: 13px; }
+.cal-day.today { background: var(--title-a); color: #fff; }
+.cal-body { display: flex; position: relative; }
+.cal-hour { font-size: 11px; text-align: right; padding-right: 6px; color: #555; border-top: 1px solid #ddd; box-sizing: border-box; }
+.cal-grid { position: relative; flex: none; }
+.cal-line { position: absolute; left: 0; right: 0; border-top: 1px solid #E2E2E2; }
+.cal-col { position: absolute; top: 0; bottom: 0; border-left: 1px solid #E2E2E2; }
+.cal-col.today { background: #F3F8FF; }
+.cal-now { position: absolute; border-top: 2px solid var(--dirty); z-index: 4; pointer-events: none; }
+.cal-now::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--dirty); }
+.cal-ev {
+  position: absolute; border-radius: 3px; padding: 2px 5px; font-size: 11px; overflow: hidden; cursor: pointer;
+  border: 2px solid #222; background: #B8C6D8; color: #000; display: flex; flex-direction: column; line-height: 1.2;
+}
+.cal-ev b { font-size: 12px; }
+.cal-ev span { opacity: 0.75; }
+.cal-ev.focus { background: repeating-linear-gradient(45deg, #C8F0CC 0 8px, #B6E6BB 8px 16px); border-color: #2E8B38; }
+.cal-ev.lunch { background: #FFE6B0; }
+.cal-ev.meeting { background: #1F5FBF; color: #fff; z-index: 2; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); }
+.cal-ev.meeting.live { background: var(--dirty); animation: pulse 0.6s ease-in-out infinite alternate; }
+.cal-ev i { font-style: normal; font-weight: bold; background: #fff; color: var(--dirty); padding: 0 4px; align-self: flex-start; margin-top: 2px; }
+.cal-ev.drop { animation: caldrop 0.75s cubic-bezier(0.5, 0, 0.75, 0) both, calland 0.3s 0.75s ease-out; }
+@keyframes caldrop { from { transform: translateY(-460px); } to { transform: translateY(0); } }
+@keyframes calland { 0% { transform: scaleY(0.8) translateY(6px); } 60% { transform: scaleY(1.08); } 100% { transform: none; } }

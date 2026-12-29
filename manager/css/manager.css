@@ -1,0 +1,265 @@
+/* The Manager sample project (js/manager.js, tests/manager-project.html). Loaded only there; everything sits under .mg. */
+.mg #hud, .mg .m-fly { display: none; }
+/* only the programs this job uses are in the dock */
+.mg #dock .icon:not([data-icon="inbox"]):not([data-icon="board"]):not([data-icon="quack"]):not([data-icon="grid"]):not([data-icon="files"]):not(.guest) { display: none; }
+/* pop-ups go under the team column, so they never cover a window's buttons */
+.mg.os-manager #toasts { top: 470px; right: 8px; bottom: auto; }
+.mg #toasts .toast { width: 232px; box-sizing: border-box; }
+
+/* ---------- the team column (where the meters used to be) ---------- */
+#mg-col { position: absolute; right: 8px; top: 34px; width: 232px; z-index: 8300; display: flex; flex-direction: column; gap: 7px; font-family: var(--font); color: #1F1F22; }
+.mg-group { display: flex; flex-direction: column; gap: 7px; padding: 6px 8px 8px; border-radius: 14px; background: rgba(20, 18, 45, 0.45); }
+.mg-group + .mg-group { margin-top: 5px; }
+.mg-group h3 { margin: 0 2px; color: #fff; font: bold 16px var(--font); }
+.mg-p { position: relative; display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; background: rgba(250, 250, 253, 0.95); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; }
+.mg-p:hover { transform: translateX(-3px); }
+.mg-face { position: relative; flex: none; width: 54px; }
+.mg-head, .mg-head svg { display: block; }
+.mg-info { flex: 1; min-width: 0; }
+.mg-name { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: bold; }
+.mg-lvl { font-size: 13px; color: #6A3FB5; }
+.mg-work, .mg-xp, .mg-imp { display: block; overflow: hidden; border-radius: 5px; background: #D9D9E0; }
+.mg-work { height: 10px; margin: 2px 0 4px; }
+.mg-xp { height: 5px; }
+.mg-work i, .mg-xp i, .mg-imp i { display: block; height: 100%; width: 0; border-radius: 5px; }
+.mg-work i { background: #2E74E6; transition: width 0.2s linear; }
+.mg-xp i { background: #9A5CF0; transition: width 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.mg-imp { height: 12px; margin-top: 5px; border-radius: 6px; }
+.mg-imp i { border-radius: 6px; transition: width 0.3s linear, background 0.5s; }
+.mg-p.busy .mg-head { animation: mg-type 0.36s ease-in-out infinite alternate; }
+@keyframes mg-type { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(2px) rotate(2deg); } }
+.mg-over { padding: 6px 10px; }
+.mg-over .mg-face { width: 46px; }
+
+/* what they need, on their face */
+.mg-bub { position: absolute; right: -8px; top: -8px; display: none; align-items: center; justify-content: center; width: 30px; height: 30px; border: 2px solid #1F1F22; border-radius: 50%; background: #fff; font: bold 21px/1 Arial, sans-serif; }
+.mg-bub.on { display: flex; animation: mg-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), mg-bob 0.7s 0.3s ease-in-out infinite alternate; }
+.mg-bub.b-q { background: #FFD34D; }
+.mg-bub.b-x { background: #D9342B; color: #fff; }
+.mg-bub.b-idea { background: #FFF7C2; font-size: 17px; }
+.mg-bub.b-file svg { width: 20px; height: 20px; }
+@keyframes mg-pop { from { transform: scale(0); } }
+@keyframes mg-bob { to { transform: translateY(-4px); } }
+
+/* you're dragging something: who can take it */
+#mg-col.dragging .mg-p.dropzone:not(.busy) { box-shadow: 0 0 0 3px #FFD34D, 0 4px 14px rgba(0, 0, 0, 0.3); }
+#mg-col.dragging .mg-p.busy { opacity: 0.55; }
+#mg-col .mg-p.drop-hot { transform: scale(1.06); background: #FFF6D0; }
+.mg-p.mg-no { animation: mg-no 0.35s; }
+@keyframes mg-no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.mg-p.mg-bad { animation: mg-bad 0.6s; }
+.mg-p.mg-good { animation: mg-good 0.6s; }
+@keyframes mg-bad { 30% { background: #FFC9C4; transform: scale(1.04); } }
+@keyframes mg-good { 30% { background: #C9F2CF; } }
+
+/* XP */
+.mg-xpfly { position: absolute; z-index: 9650; transform: translate(-50%, -50%); padding: 3px 14px; border: 2px solid #fff; border-radius: 16px; background: #7C3FE0; color: #fff; font: bold 24px Arial, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); pointer-events: none; animation: mg-pop2 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); transition: left 0.75s cubic-bezier(0.5, 0, 0.6, 1), top 0.75s cubic-bezier(0.3, -0.5, 0.6, 1), transform 0.75s; }
+.mg-xpfly.none { background: #77777D; }
+.mg-xpfly.go { transform: translate(-50%, -50%) scale(0.7); }
+@keyframes mg-pop2 { from { transform: translate(-50%, -50%) scale(0); } }
+.mg-lvup { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(100deg, #7C3FE0, #C04BE8); color: #fff; font-size: 22px; font-weight: bold; }
+.mg-p.mg-level { z-index: 2; animation: mg-lv 0.5s 2; }
+.mg-p.mg-level .mg-lvup { display: flex; animation: mg-lvup 2.6s forwards; }
+@keyframes mg-lv { 50% { transform: scale(1.1); box-shadow: 0 0 30px 8px #D9A6FF; } }
+@keyframes mg-lvup { 0% { opacity: 0; } 12%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Dogpile ---------- */
+/* The columns and the look come from css/extras.css, shared with the main game's Dogpile. */
+.mg-board { margin: 0; }
+/* the bar is there on both levels, the same height, so the columns stay put */
+.mg-top { flex: none; background: #fff; }
+.mg-home { box-sizing: border-box; height: 58px; padding: 0 16px; border-bottom: 1px solid #E0E0E0; background: #fff; font-size: 17px; font-weight: 600; line-height: 57px; }
+.mg-proj:not(.card) { box-sizing: border-box; height: 58px; }
+.mg-board.mg-in .mg-top { position: relative; z-index: 2; }        /* the name glides over the columns, both ways */
+.mg-board.mg-out .bd-cols { position: relative; z-index: 2; }
+.mg-board.mg-out .bd-col { overflow: visible; }
+.mg-proj { display: flex; align-items: center; gap: 11px; padding: 6px 16px; border-bottom: 1px solid #E0E0E0; background: #fff; user-select: none; touch-action: none; }
+.mg-proj.card { padding: 10px; border: 0; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); }
+.mg-proj b { display: block; font-size: 17px; font-weight: 600; }
+.mg-proj small { font-size: 13px; color: #616161; }
+.mg-proj small + small { margin-left: 12px; }
+.mg-proj.card small { display: block; margin: 0; }
+.mg-proj .mg-imp { flex: 1; margin: 0; }
+.mg-proj:not(.card) .mg-imp { flex: 0 0 130px; margin-left: auto; }
+.mg-proj svg { flex: none; }
+.mg-proj small svg { width: 22px; height: 22px; margin: 3px 3px 0 0; }
+.mg-proj.s-closed { flex-wrap: wrap; cursor: pointer; box-shadow: 4px 4px 0 #D9C2E6, 8px 8px 0 #EADCF1; animation: mg-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.mg-proj.s-closed .mg-imp { flex: 1 0 100%; }
+.mg-proj.ready { cursor: grab; border-color: #2E8B38; background: #E9F8EB; animation: mg-ready 0.7s ease-in-out infinite alternate; }
+.mg-proj.ready small { color: #1E6B28; font-weight: bold; }
+@keyframes mg-ready { to { box-shadow: 0 0 0 5px rgba(46, 139, 56, 0.35); } }
+.mg-card { position: relative; padding: 10px 9px 9px; margin-bottom: 6px; border: 0; border-radius: 3px; background: #fff; font-size: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); cursor: pointer; }
+.mg-card:last-child { margin-bottom: 0; }
+.mg-card.s-new { cursor: grab; }
+.mg-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.mg-who { position: absolute; right: 6px; top: 5px; }
+.mg-who svg { display: block; }
+.mg-card.fresh { animation: mg-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.mg-card.fresh:nth-child(3) { animation-delay: 0.12s; }
+.mg-card.fresh:nth-child(4) { animation-delay: 0.24s; }
+@keyframes mg-in { from { transform: scale(0.2); opacity: 0; } }
+.mg-file { display: flex; align-items: center; gap: 7px; }
+.mg-file svg { flex: none; width: 17px; height: 17px; }
+.mg-file b { font-size: 13px; font-weight: normal; letter-spacing: -0.1px; white-space: nowrap; }
+.mg .q-main .quick-row > span { display: none; }
+/* Quack is narrower here (it sits beside Dogpile): long lines wrap instead of running off */
+.mg .q-msgs { overflow-x: hidden; }
+.mg .q-bubble { flex: 1; min-width: 0; }
+.mg .q-bubble * { white-space: normal; }
+.mg .q-bubble .attach { box-sizing: border-box; width: fit-content; max-width: 100%; padding: 6px 8px; gap: 7px; }
+.mg .q-bubble .attach svg { flex: none; width: 24px; height: 24px; }
+.mg .q-bubble .attach b { font-size: 13px; }
+.mg-meta { display: flex; align-items: center; gap: 5px; margin: 5px 0 0 24px; }
+.mg-meta small { font-size: 12.5px; color: #616161; }
+.mg-diff { margin-left: auto; font-size: 14px; color: #C98A1B; }
+.mg-diff i { color: #D5D5DB; font-style: normal; }
+.mg-st { display: flex; align-items: center; gap: 7px; min-height: 19px; margin-bottom: 6px; }
+.mg-tag {padding: 1px 8px 2px; border-radius: 3px; font-size: 12.5px; }
+.t-chk { background: #F9E8B8; color: #6D5700; }
+.t-wait { background: #E8E8E8; color: #555; }
+.mg-card.s-done { background: #FAFAFA; }
+.mg-card.s-done .mg-file b { color: #707070; text-decoration: line-through; }
+
+/* "click here": the arrow and a soft yellow aura, no outline (Josh, Dec 25). The aura is exactly the item's own box and
+   corners (js/coach.js draws its box 10px bigger: 4px border + 6px), and fades both ways from the edge: no hard line. */
+.mg .ob-pulse { animation: none !important; }
+.mg .coach-aura { border-color: transparent; box-shadow: none; animation: none; }
+.mg .coach-aura::after { inset: 6px; border: 0; border-radius: var(--mg-r, 6px); animation: mg-aura 0.8s ease-in-out infinite alternate; }
+@keyframes mg-aura {
+  from { box-shadow: 0 0 26px 6px rgba(255, 200, 0, 0.7), inset 0 0 22px 0 rgba(255, 200, 0, 0.5); }
+  to { box-shadow: 0 0 38px 12px rgba(255, 190, 0, 0.9), inset 0 0 30px 2px rgba(255, 190, 0, 0.6); }
+}
+.mg-pick .ctx-menu button:has(.mg-as):not(:disabled):not(:hover) { background: #FFE58A; }   /* pick one of these */
+
+/* the signs in the Mac window buttons (Josh, Dec 25); move to theme-mac.css when that look is merged */
+.mg.os-manager .win .titlebar button, .mg.os-manager .win .titlebar button:hover, .mg.os-manager .win .titlebar .b-close:hover { position: relative; width: 16px; height: 16px; margin-right: 7px; }
+.mg .titlebar button::before, .mg.os-manager .win .titlebar .b-max::after { content: ""; position: absolute; }
+.mg .titlebar .b-close::before { left: 3px; top: 3px; width: 10px; height: 10px; background: linear-gradient(45deg, transparent 43%, #6E0B06 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, #6E0B06 43% 57%, transparent 57%); }
+.mg .titlebar .b-min::before { left: 3px; right: 3px; top: 7px; height: 2px; background: #7A4B00; }
+.mg .titlebar .b-max::before { left: 4px; top: 4px; border: solid #0B5A16; border-width: 6px 6px 0 0; border-color: #0B5A16 transparent; }
+.mg.os-manager .win .titlebar .b-max::after { display: block; left: auto; right: 4px; top: auto; bottom: 4px; width: 0; height: 0; border: solid; border-width: 0 0 6px 6px; border-color: #0B5A16 transparent; }
+
+/* ---------- the small message box ---------- */
+#mg-share { position: absolute; left: 300px; top: 190px; z-index: 8400; width: 480px; height: auto; background: #fff; color: #1F1F22; font-family: var(--font); animation: mg-in 0.2s ease-out; }
+#mg-share .titlebar { cursor: move; }
+.mg-sh-top { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: #3E2A5E; color: #fff; font-size: 18px; }   /* Quack's purple */
+.mg-sh-top svg { display: block; }
+#mg-share .compose { border: 0; border-radius: 0 0 6px 6px; padding: 10px 14px 12px; }
+.mg-sh-ask { width: fit-content; margin: 12px 14px 0; padding: 9px 14px; border-radius: 4px 14px 14px 14px; background: #ECECF1; font-size: 18px; font-weight: bold; }   /* what they're asking, about which file */
+.mg-sh-ask .att-chip { margin: 0 0 6px; font-weight: normal; }
+.mg-sh-ask .read-line { margin: 0; }
+.mg-sh-att { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.mg-sh-att .clip-ico { flex: none; width: 22px; height: 22px; }
+.mg-sh-att .att-row { margin: 0; }
+#mg-share .attach-btn, #mg-share .att-chip b { display: none; }
+#mg-share .meter { flex: 1; }
+
+/* one level up: a project's files at a glance */
+.mg-back { font-size: 26px !important; line-height: 1; color: #616161; }
+.mg-proj { cursor: pointer; }
+.mg-proj:hover { background: #F7F7F7; }
+.mg-proj.card { flex-wrap: wrap; }
+.mg-proj.card .mg-imp { flex: 1 0 100%; }
+.mg-minis { display: flex; gap: 8px; }
+.mg-mini { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 2px solid #C6C6CB; border-radius: 8px; background: #fff; }
+.mg-mini svg { width: 24px; height: 24px; }
+.mg-mini b { position: absolute; right: -6px; top: -8px; font: bold 15px/1 Arial, sans-serif; }
+.mg-mini.k-new { opacity: 0.5; }
+.mg-mini.k-on { border-color: #2E74E6; }
+.mg-mini.k-q, .mg-mini.k-chk { border-color: #E0A100; background: #FFF9E3; }
+.mg-mini.k-bad { border-color: #D9342B; } .mg-mini.k-bad b { color: #D9342B; }
+.mg-mini.k-ok { border-color: #2E8B38; background: #EFF9F0; } .mg-mini.k-ok b { color: #2E8B38; }
+
+
+/* ---------- the standup ---------- */
+.mg-standup { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 0; border-radius: 12px; background: #2E74E6; color: #fff; font: bold 16px var(--font); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); cursor: pointer; }
+.mg-standup:hover { background: #4387F2; }
+.mg-standup svg { width: 24px; height: 24px; padding: 2px; border-radius: 5px; background: #fff; }
+.mg-p.stuck .mg-work i { background: #F2A900; }
+.mg-p.inmeet .mg-work i { background: #9A9AA3; }
+.meet-app.no-deck.mg-meet .tile { height: 310px; }
+.mg-meet .tile-name { position: relative; z-index: 1; }
+.mg-meet .tile-head { flex: none; height: 130px; transform-origin: 50% 100%; transform: rotate(calc(var(--droop, 0) * 16deg)) translateY(calc(var(--droop, 0) * 22px)); filter: grayscale(var(--droop, 0)); transition: transform 0.4s, filter 0.4s; }
+.mg-meet .tile-name { font-size: 16px; }
+.mg-meet .tile.ask { cursor: pointer; }
+.mg-meet .tile.ask:hover { border-color: #fff; }
+.mg-meet .bub { top: 22px; font-size: 18px; }
+.mg-clock { font-size: 20px; }
+.mg-need { position: absolute; left: 0; right: 0; top: 20px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.mg-need b { display: flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; font: bold 40px/1 Arial, sans-serif; animation: mg-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.mg-need b.q, .mg-need b.x { border: 3px solid #1F1F22; border-radius: 50%; background: #FFD34D; color: #1F1F22; font-size: 32px; }
+.mg-need b.x { background: #D9342B; color: #fff; }
+.mg-need span { display: flex; align-items: center; gap: 6px; flex-basis: 100%; justify-content: center; font-size: 15px; font-weight: bold; }
+.mg-need span svg { width: 24px; height: 24px; }
+.mg-meet .leave-btn.mg-go { background: #2E8B38; }
+
+/* ---------- Quack ---------- */
+/* explaining to someone new: each part has its own keys */
+.p-what { --ink: #2563C9; --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 5 Q3 0 6 5 T12 5' fill='none' stroke='%232563C9' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.p-way { --ink: #C2571A; --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 5 Q3 0 6 5 T12 5' fill='none' stroke='%23C2571A' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.p-bits { --ink: #8437BE; --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 5 Q3 0 6 5 T12 5' fill='none' stroke='%238437BE' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.mg-ink .sq { background-image: var(--wave); }
+.mg-ink .sq.redact { background: var(--ink) !important; }
+.mg-ink .glyphs { color: var(--ink); }
+.mg .compose.compact.mg-parted .mash { position: absolute; inset: 0; height: auto; box-sizing: border-box; overflow: hidden; }
+.mg .mg-parted .mash > *, .mg .mg-parted .mash::before, .mg .mg-parted .mash::after { display: none; }
+.mg-parts { position: relative; z-index: 1; padding: 6px 10px; pointer-events: none; }
+.mg-parts:empty { display: none; }
+/* one band per part: its keys, big and in its color, behind where you type (Josh, Dec 25: "Get rid of the words") */
+.mg-any { width: 127px; margin: 0 36px 3px auto; font: bold 17px/22px var(--font); text-align: center; }   /* right above the keys: any letter, any arrow, any number */
+.win[data-app="quack"] .mg-any { width: 100px; margin-right: 30px; font-size: 15px; }
+.mg-part { position: relative; min-height: 58px; border-radius: 7px; }
+.mg-part + .mg-part { margin-top: 6px; }
+.mg-part::before { content: ""; position: absolute; inset: 0; border-radius: 7px; background: var(--ink); opacity: 0.08; }
+.mg-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 36px; }   /* clear of the header, and of the tick */
+.mg-ph kbd { display: flex; align-items: center; justify-content: center; width: 37px; height: 38px; box-sizing: border-box; border: 2px solid var(--ink); border-bottom-width: 5px; border-radius: 8px; background: #fff; color: var(--ink); font: bold 22px Arial, sans-serif; opacity: 0.4; }
+.mg-ph em { position: absolute; right: 9px; bottom: 4px; color: #2E8B38; font: bold 22px Arial, sans-serif; visibility: hidden; }
+.win[data-app="quack"] .mg-ph { gap: 5px; padding-right: 30px; }     /* the chat is narrower than the pop-up */
+.win[data-app="quack"] .mg-ph kbd { width: 30px; height: 33px; font-size: 18px; }
+.mg-part.full em { visibility: visible; }
+.mg-part.full kbd { opacity: 0.18; }
+.mg-pt { position: relative; min-height: 54px; padding: 5px 10px; line-height: 17px; }
+.mg-hd { display: block; color: var(--ink); font: bold 15px/20px var(--font); }
+.mg-ink + .mg-ink > .mg-hd { margin-top: 5px; }        /* in the sent message */
+.mg-parts .mg-hd { margin: 0 !important; }
+.mg-pt .read-line { margin: 0; }
+.mg-pt .sq { margin-bottom: 0; }
+.mg-pt .read-line::after { content: ""; display: inline-block; width: 2px; height: 15px; vertical-align: middle; background: var(--ink); visibility: hidden; }
+.mg-part.cur .mg-pt .read-line::after { visibility: visible; animation: caret 1.05s steps(1) infinite; }
+.mg-part.cur kbd { opacity: 0.7; animation: mg-cap 0.22s ease-in-out infinite alternate; }
+.mg-part.cur kbd:nth-of-type(2) { animation-delay: -0.15s; }
+@keyframes mg-cap { to { transform: translateY(3px); border-bottom-width: 2px; } }
+.mg-ask { margin: 6px 8px; }
+
+/* ---------- Grid: checking someone's work ---------- */
+.mg-bar { display: flex; align-items: center; gap: 8px; flex: none; padding: 6px 10px; border-bottom: 1px solid var(--edge); background: #FFF9E3; font-size: 15px; }
+.mg-bar .mg-who { position: static; white-space: nowrap; }     /* on a Dogpile card it sits in the top right corner */
+.mg-bar .sp { flex: 1; }
+.mg-bar .bevel-btn { height: 32px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.mg-bar .bevel-btn[data-on] { background: #2E8B38; border-color: #2E8B38; color: #fff; font-weight: bold; }
+.mg-bar .mg-askbtn { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; border: 2px solid #8E44AD; font-weight: bold; }   /* Dana's project color */
+.mg-pname { font-size: 15px; white-space: nowrap; }
+.mg-over .mg-bub svg { width: 22px; height: 22px; }
+.mg-left { padding: 2px 10px; border-radius: 10px; background: #D9342B; color: #fff; font-size: 14px; font-weight: bold; }
+/* Dana's circled screenshots, in the chat */
+.mg-shotcard { display: block; width: fit-content; max-width: 460px; margin: 4px 0; padding: 6px 8px 8px; border: 1px solid #C8C8CE; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
+.mg-shotcard:hover { border-color: #2E74E6; }
+.mg-shots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+.mg-shot { width: 194px; padding: 3px 6px 3px 0; border: 1px solid #B9B9C0; background: #fff; box-sizing: border-box; }
+.mg-shot table { width: 100%; table-layout: fixed; border-collapse: collapse; font: 12px Arial, sans-serif; color: #1F1F22; }
+.mg-shot th { width: 24px; font-weight: normal; color: #77777D; background: #F3F3F5; }
+.mg-shot td { position: relative; height: 19px; padding: 0 5px; border: 1px solid #E1E1E6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-shot td:has(svg) { overflow: visible; }
+.mg-shot td svg { position: absolute; left: -5px; top: -5px; width: calc(100% + 10px); height: 29px; overflow: visible; pointer-events: none; z-index: 1; }
+.mg-who { display: flex; align-items: center; gap: 6px; }
+.mg-menu { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.mg-menu svg { width: 26px; height: 26px; }
+.mg-menu i { margin-left: auto; padding-left: 14px; color: #6A3FB5; font-style: normal; font-weight: bold; }
+.mg .ctx-menu button:disabled .mg-menu { opacity: 0.45; }
+
+/* ---------- the end ---------- */
+.mg-end-row { display: flex; align-items: center; gap: 12px; padding: 4px 6px; font-size: 16px; }
+.mg-end-row b { width: 90px; }
+.mg-end-row span { flex: 1; }
+.mg-end-row .mg-up { width: auto; color: #7C3FE0; font-size: 20px; }
+.mg-end hr { border: 0; border-top: 1px solid #D2D2D6; }

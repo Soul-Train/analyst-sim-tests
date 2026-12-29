@@ -1,0 +1,88 @@
+/* The three corporate meters. Hopeful. Beautiful. Rolling rainbow titles. */
+/* No z-index of its own (no stacking layer): each card is a layer, so a changing card can rise above windows. */
+#hud {
+  position: absolute; right: 10px; top: 10px; width: 230px;
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+}
+.meter-card {
+  position: relative; padding: 6px 10px 8px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(46, 22, 96, 0.92), rgba(18, 52, 112, 0.9));
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 16px rgba(30, 0, 80, 0.45), 0 0 18px rgba(160, 120, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+.m-top { display: flex; align-items: baseline; justify-content: space-between; }
+.m-title {
+  font-size: 17px; font-weight: bold; letter-spacing: 1px;
+  background: linear-gradient(90deg, #ff6fb8, #ffc06b, #fff176, #6ff5a4, #6fd6ff, #b894ff, #ff6fb8);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rainbow 4s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 255, 0.45));
+}
+.m-top::after { content: "\2726"; position: absolute; right: 40px; top: 4px; font-size: 11px; color: #FFF7B0; animation: twinkle 1.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.2; transform: scale(0.6) rotate(45deg); } }
+.meter-card[data-k="velocity"] .m-title { animation-delay: -1.3s; }
+.meter-card[data-k="synergy"] .m-title { animation-delay: -2.6s; }
+@keyframes rainbow { to { background-position: 300% 0; } }
+.m-val { font-size: 14px; font-weight: bold; color: #fff; text-shadow: 0 0 6px rgba(200, 170, 255, 0.9); }
+.m-track { position: relative; height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15); }
+.m-fill {
+  height: 100%; border-radius: 6px; transition: width 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+  background: linear-gradient(90deg, #ff9ad5, #ffd08a, #fff38a, #9bf0b8, #8ad8ff, #c3a6ff, #ff9ad5);
+  background-size: 300% 100%; animation: rainbow 6s linear infinite;
+}
+.m-shine {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.85) 45%, transparent 60%);
+  background-size: 250% 100%; animation: shine 2.8s ease-in-out infinite;
+}
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.meter-card.up { animation: cardup 0.7s ease-out; }
+.meter-card.down { animation: carddown 0.6s ease-out; }
+@keyframes cardup { 30% { transform: scale(1.06); box-shadow: 0 0 22px rgba(255, 200, 80, 0.9), 0 0 0 2px #ffd34d; } }
+@keyframes carddown { 25% { transform: translateX(-5px); box-shadow: 0 0 16px rgba(217, 52, 43, 0.6); } 50% { transform: translateX(4px); } }
+/* A change, shown at the meter (Josh, Nov 8): "+18" chip by the name, the score counting, the reason under the bar */
+#hud .meter-card { z-index: 1; }
+#hud .m-top { align-items: center; gap: 6px; }
+#hud .m-val { margin-left: auto; }
+.m-chip { font: bold 13px "Trebuchet MS", Tahoma, sans-serif; padding: 0 7px; border-radius: 9px; line-height: 18px; opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; }
+.meter-card.showing .m-chip { opacity: 1; transform: scale(1); }
+.meter-card[data-k="impact"] .m-chip { background: #FFD34D; color: #3A2A00; }
+.meter-card[data-k="velocity"] .m-chip { background: #5FD0FF; color: #002A3D; }
+.meter-card[data-k="synergy"] .m-chip { background: #D08BFF; color: #2A0045; }
+.meter-card.down .m-chip { background: #FF5A4E; color: #fff; }
+/* Flying numbers (js/hud.js fly): pop where you clicked, then arc into the meter. */
+.m-fly { position: absolute; z-index: 9650; pointer-events: none; transform: translate(-50%, -50%) scale(0.4); opacity: 0;
+  font: bold 22px "Trebuchet MS", Tahoma, sans-serif; padding: 1px 9px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  animation: mflypop .26s ease-out forwards; transition: left .7s cubic-bezier(.45,0,.6,1), top .7s cubic-bezier(.3,-0.5,.6,1), transform .7s ease-in; }
+.m-fly.impact { background: #FFD34D; color: #3A2A00; } .m-fly.velocity { background: #5FD0FF; color: #002A3D; } .m-fly.synergy { background: #D08BFF; color: #2A0045; }
+.m-fly.down { background: #FF5A4E; color: #fff; }
+.m-fly.go { animation: none; opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+@keyframes mflypop { to { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
+.m-why { font: 12px/15px "Trebuchet MS", Tahoma, sans-serif; color: #F1ECFF; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.2s, opacity 0.2s, margin 0.2s; }
+.meter-card.showing.has-why .m-why { max-height: 31px; opacity: 1; margin-top: 3px; }   /* up to two lines ("overdue: Report formatting") */
+.meter-card.lifted { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(160, 120, 255, 0.5); }
+/* Over a window: see-through glass; the chip, the score and the reason stay full strength (Josh, Nov 8: option B) */
+#hud .meter-card.lifted.over { background: rgba(29, 22, 72, 0.68); border-color: rgba(255, 255, 255, 0.25); box-shadow: none; }
+#hud .meter-card.lifted.over .m-title, #hud .meter-card.lifted.over .m-track, #hud .meter-card.lifted.over .m-top::after { opacity: 0.55; }
+#hud .meter-card.lifted.over .m-val, #hud .meter-card.lifted.over .m-why { text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+/* Josh, Nov 9: over a window the meter doesn't bounce or flash; it fades in for a beat and fades back out, quickly.
+   (The flying number is unchanged. A meter nothing covers still does its little bounce.) */
+#hud .meter-card.lifted.over.showing { animation: meterfade 0.18s ease-out; }
+#hud .meter-card.lifted.over:not(.showing) { opacity: 0; transition: opacity 0.22s ease-in; }
+@keyframes meterfade { from { opacity: 0; } }
+
+/* ID badge (title) above the meters */
+.id-badge {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 10px 8px; margin-bottom: 2px;
+  background: linear-gradient(180deg, #ffffff, #e9eef7); border-radius: 10px; border: 2px solid #9aa6bd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); font-family: Tahoma, Verdana, sans-serif;
+}
+.idb-clip { position: absolute; top: -7px; left: 50%; width: 34px; height: 10px; margin-left: -17px; border-radius: 4px; background: #c9ced8; border: 1px solid #8a93a6; }
+.idb-photo { width: 34px; height: 40px; flex: none; border: 2px solid #1F5FBF; background: #dbe6f7; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.idb-name { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+.idb-title { font-size: 15px; font-weight: bold; color: #000080; }
+.id-badge.promo { animation: promo 1.4s ease-out; }
+@keyframes promo { 20% { transform: scale(1.08) rotate(-2deg); box-shadow: 0 0 24px #ffd34d; } 60% { transform: scale(1.02); } }
+

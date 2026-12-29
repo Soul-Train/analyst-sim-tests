@@ -1,0 +1,101 @@
+/* Inbox: email app */
+.inbox-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.inbox-toolbar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 3px 4px; flex: none; }
+.inbox-toolbar .bevel-btn { height: 26px; font-size: 14px; font-weight: bold; padding: 0 14px; }
+.inbox-toolbar .bevel-btn:disabled { color: var(--mid); text-shadow: 1px 1px 0 #fff; cursor: default; }
+.inbox-toolbar .sp, .inbox-status .sp { flex: 1; }
+
+.inbox-main { flex: 1; min-height: 0; display: flex; gap: 2px; margin: 2px; }
+
+/* message list */
+/* Josh, Nov 7: wider, the whole subject on its own line (up to two lines), the meta (replied, 📎 count, time) top right */
+.inbox-list { width: 320px; flex: none; background: #fff; overflow-y: auto; }
+.mrow { display: block; padding: 7px 8px 7px 22px; position: relative; border-bottom: 1px solid #D0D0D0; cursor: pointer; }
+.mrow:hover { background: #EEF4FF; }
+.mrow.sel { background: var(--title-a); color: #fff; }
+.mrow .from { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.mrow .fname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .from small { font-weight: normal; opacity: 0.7; }
+.mrow .rmeta { flex: none; display: flex; align-items: center; gap: 6px; font-weight: normal; font-size: 11px; }
+.mrow .subj { font-size: 13px; margin-top: 3px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mrow .time { opacity: 0.75; }
+.mrow.unread .fname, .mrow.unread .subj { font-weight: bold; }
+.mrow.unread::before { content: ""; position: absolute; left: 7px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--title-b); }
+.mrow.sel.unread::before { background: #fff; }
+.mrow .clip { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; font-weight: bold; }
+.mrow .closed-tag { font-size: 10px; font-weight: bold; color: #fff; background: var(--clean); padding: 1px 6px; border-radius: 3px; letter-spacing: 1px; }
+.mrow .replied-tag { font-size: 13px; opacity: 0.7; }
+/* Date headers in the list, and the folder sections (Josh, Nov 7) */
+.mgroup { position: sticky; top: 0; z-index: 1; display: flex; padding: 3px 8px; background: #E4E4E4; border-top: 1px solid #B8B8B8; border-bottom: 1px solid #B8B8B8; font: bold 12px Tahoma, sans-serif; color: #333; }
+.mgroup span { margin-left: auto; font-weight: normal; color: #666; font-size: 11px; }
+.fld-sec { font: bold 10px Tahoma, sans-serif; letter-spacing: 1px; color: #666; padding: 8px 8px 3px; border-bottom: 1px solid #DDD; margin-bottom: 2px; }
+.fld-sec:first-child { padding-top: 3px; }
+/* FYI mail (automated) reads quieter */
+.mrow.k-auto:not(.sel) { color: #666; }
+
+/* reading pane */
+.inbox-read { flex: 1; min-width: 0; background: #fff; display: flex; flex-direction: column; }
+.read-head { padding: 8px 12px; border-bottom: 1px solid #A0A0A0; background: #F4F4F4; flex: none; }
+.read-head .subj { font-size: 17px; font-weight: bold; }
+.read-head .meta { font-size: 12px; color: #444; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+.read-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; }
+.read-body { padding: 12px 14px; line-height: 2.1; font-size: 16px; }
+
+.sq {
+  display: inline-block; height: 10px; margin: 0 6px 3px 0; vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 5 Q3 0 6 5 T12 5' fill='none' stroke='%23444' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;
+}
+.kw { background: var(--warn); font-weight: bold; font-size: 17px; padding: 1px 6px; margin: 0 6px 0 0; border: 1px solid #A07F00; white-space: nowrap; }
+.read-body .app-link, .read-body .app-link * { cursor: pointer; }   /* an app named in an email opens it */
+.read-body .app-link:hover b { text-decoration: underline; }
+.kwc { font-weight: bold; font-size: 16px; margin-right: 6px; }
+.wheel-ico { vertical-align: middle; }
+/* a comic-strip expletive (!@#$%) in a message or speech bubble */
+.grawlix { display: inline-block; font: bold 16px 'Comic Sans MS', 'Segoe Print', sans-serif; color: #C0392B; margin-right: 6px; transform: rotate(-4deg); letter-spacing: 1px; }
+.read-line { margin-bottom: 4px; }
+
+/* reply-all thread */
+.tmsg { margin-left: calc(var(--lvl) * 10px); padding-left: 10px; }
+.tmsg.quoted { border-left: 3px solid #9AB; color: #333; }
+.tmeta { font-size: 12px; line-height: 1.4; display: flex; align-items: center; gap: 5px; color: #555; }
+.attach-row.in-msg { margin: 8px 0 10px; padding: 8px 10px; line-height: 1.3; border-top: 2px solid #9A9A9A; background: #F2F2F2; }
+.in-msg-lbl { flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #333; }
+.in-msg-lbl .clip-ico { width: 16px; height: 16px; }
+.tsep { font-size: 11px; color: #888; margin: 6px 0 6px; line-height: 1.2; }
+
+/* Attachments: their own boxed section at the bottom of the email (Josh, Nov 7: "a clear attachment section") */
+.attach-box { margin: 12px 14px 14px; background: #F2F2F2; border: 1px solid #B8B8B8; }
+.attach-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid #C8C8C8; background: #E4E4E4; font-size: 14px; color: #222; }
+.attach-head span { margin-left: auto; font-size: 11px; color: #666; }
+.attach-head .clip-ico { width: 16px; height: 16px; }
+.mrow .clip .clip-ico { width: 13px; height: 13px; }
+.attach-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px; }
+.attach { flex: none; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; position: relative; overflow: hidden; background: #fff; }
+.attach small { display: block; font-size: 11px; color: #666; font-weight: normal; }
+.attach svg { width: 30px; height: 30px; }
+.attach .dl { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--clean); }
+.attach.busy .dl { width: 100%; transition: width 0.7s linear; }
+.attach.done::after { content: "\2714"; color: var(--clean); font-weight: bold; }
+
+@keyframes stampin { from { transform: scale(1.8); opacity: 0; } }
+.sent-flash { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font-size: 34px; font-weight: bold; color: var(--clean); animation: sentfade 1.2s ease-out forwards; z-index: 3; pointer-events: none; }
+@keyframes sentfade { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+
+.empty-state { flex: 1; display: flex; align-items: center; justify-content: center; color: #666; font-size: 18px; text-align: center; padding: 20px; }
+.inbox-status { display: flex; gap: 16px; align-items: center; height: 24px; padding: 0 8px; flex: none; font-size: 13px; }
+
+/* Emails that are actual tasks say so (everything else is just mail). */
+.task-tag { display: inline-block; font: bold 10px Tahoma, sans-serif; color: #fff; background: #1F5FBF; border-radius: 3px; padding: 1px 5px; vertical-align: 1px; }
+.task-tag.reply-tag { background: #C2410C; }
+.task-tag.fyi-tag { background: #8A8A8A; }
+/* The task's due time, top right of the message (red once it's late) */
+.read-head { position: relative; }
+.due-chip { position: absolute; right: 12px; top: 10px; font: bold 12px Tahoma, sans-serif; color: #7A2E0A; background: #FDE7C7; border: 1px solid #C2410C; padding: 3px 8px; }
+.read-head:has(.due-chip) .subj { padding-right: 130px; }
+.due-chip.late { color: #fff; background: #B3221B; border-color: #7A1010; }
+
+/* Gibberish styles (Esc > Settings > Gibberish style). */
+.sq.redact { background: #2b2b2b !important; height: 0.9em; border-radius: 2px; vertical-align: -1px; }
+.glyphs { display: inline-block; margin: 0 4px 0 0; color: #555; letter-spacing: 1px; font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+.lz-cap .glyphs { color: #ddd; }

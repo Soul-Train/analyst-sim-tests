@@ -1,0 +1,37 @@
+/* Moral cells in Grid and their wheel (js/moral.js; mockup: mockups/moral-wheel.html). */
+.sheet td.moral { padding: 0; cursor: pointer; position: relative; }
+.sheet td.moral .mc { display: block; position: relative; height: 29px; line-height: 29px; padding: 0 10px; text-align: right; font-weight: bold; color: #b00000; background: #fff2c2; }
+.sheet td.moral .mc::before { content: ''; position: absolute; inset: 2px; border: 3px solid #6b1414; filter: url(#moral-rough); pointer-events: none; transition: opacity .25s; }
+.sheet td.moral .mv { display: inline-block; transition: opacity .25s; }
+/* you've chosen: it fades back */
+.sheet td.moral.decided .mc { background: #fffaf0; }
+.sheet td.moral.decided .mc::before { opacity: .25; }
+.sheet td.moral.decided .mv { opacity: .55; }
+.sheet .mv.grow { color: #9a6a00; text-shadow: 0 0 6px #ffd700, 0 0 14px #ffb300; }
+.sheet .mv.peak { transform: scale(1.45); color: #c98a00; text-shadow: 0 0 10px #fff3a0, 0 0 24px #ffd700; }
+.sheet .mv.deflate { animation: moral-deflate .5s ease-out; }
+@keyframes moral-deflate { 0% { transform: scale(1.45); } 30% { transform: scale(.9, .75); } 60% { transform: scale(1.03, .97); } 100% { transform: none; } }
+.sheet .mc.settle .mv { animation: moral-settle .9s ease-out; }
+@keyframes moral-settle { 35% { transform: translateY(-4px) scale(1.25); text-shadow: 0 0 8px #fff, 0 0 16px #fff3a0; } 65% { transform: translateY(1px) scale(.94, .88); } 100% { transform: none; } }
+
+.moral-dim { position: absolute; inset: 0; z-index: 8990; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(circle at var(--x) var(--y), rgba(0,0,0,0) 110px, rgba(0,0,0,.45) 300px); }
+.moral-dim.on { opacity: 1; }
+.moral-wheel { position: absolute; z-index: 9000; pointer-events: none; animation: moral-pop .22s cubic-bezier(.2, 1.6, .5, 1); }
+@keyframes moral-pop { from { transform: scale(.4) rotate(-25deg); opacity: 0; } }
+.moral-wheel.out { animation: moral-out .18s forwards; }
+@keyframes moral-out { to { transform: scale(1.3); opacity: 0; } }
+.moral-wheel [data-w] { transition: transform .08s, filter .08s; }
+.moral-wheel [data-w].hot { filter: brightness(1.25); }
+.moral-wheel .wl { font: bold 12px Tahoma, sans-serif; paint-order: stroke; stroke-width: 3px; stroke-linejoin: round; }
+.moral-wheel .wc { font: bold 14px Tahoma, sans-serif; }
+
+.moral-fx { position: absolute; z-index: 9100; pointer-events: none; box-sizing: border-box; font: 14px Tahoma, sans-serif; white-space: nowrap; }
+.moral-fx.spark { color: #ffd000; font-size: 16px; text-shadow: 0 0 6px #fff3a0; animation: moral-spark .8s ease-out forwards; }
+@keyframes moral-spark { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.moral-fx.shard { background: #fde8e8; border: 1px solid #c9b0b0; padding: 0 8px; overflow: hidden; }
+.moral-fx.chip { background: #6b1414; }
+.moral-fx.ghost { padding: 0 8px; font-weight: bold; background: #E6D6F5; color: #3d1a5c; box-shadow: inset 0 0 0 2px #5b2c83; transition: transform .25s ease-out, left .6s ease-in-out, top .6s ease-in-out; }
+.moral-fx.ghost.lift { transform: scale(1.12); box-shadow: inset 0 0 0 2px #5b2c83, 0 4px 10px rgba(0,0,0,.35); }
+.win.moral-shake { animation: moral-shake .45s; }
+@keyframes moral-shake { 15% { transform: translate(-7px, 3px); } 30% { transform: translate(6px, -4px); } 45% { transform: translate(-5px, 2px); } 60% { transform: translate(4px, 3px); } 75% { transform: translate(-2px, -2px); } }

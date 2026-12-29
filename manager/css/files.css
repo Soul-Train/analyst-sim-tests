@@ -1,0 +1,31 @@
+/* My Files */
+.files-app { flex: 1; min-height: 0; display: flex; gap: 2px; margin: 2px; }
+.files-side { width: 140px; flex: none; background: #fff; padding: 6px; }
+.fold { display: flex; align-items: center; gap: 6px; padding: 5px 6px; cursor: pointer; font-size: 14px; }
+.fold svg { width: 22px; height: 22px; }
+.fold.sel { background: var(--title-a); color: #fff; }
+.files-main { flex: 1; background: #fff; padding: 10px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; overflow-y: auto; }
+.ficon { width: 110px; text-align: center; padding: 6px 4px; cursor: default; font-size: 12px; word-break: break-all; }
+.ficon svg { width: 36px; height: 36px; display: block; margin: 0 auto 4px; }
+.ficon.sel span { background: var(--title-a); color: #fff; }
+.files-main .pick-empty { width: 100%; }
+.files-status { height: 22px; padding: 0 8px; font-size: 12px; display: flex; align-items: center; flex: none; }
+
+/* One big sortable list (My Files and the pickers). */
+.files-app.one .files-main { flex: 1; overflow: auto; padding: 0; }
+table.flist { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+.flist th { position: sticky; top: 0; z-index: 1; text-align: left; background: #c0c0c0; border: 1px solid; border-color: #fff #808080 #808080 #fff; padding: 3px 8px; cursor: pointer; white-space: nowrap; user-select: none; }
+.flist th:hover { background: #d4d4d4; }
+.flist td { padding: 3px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.flist td.fn { display: flex; align-items: center; gap: 6px; }
+.flist td.fn svg { width: 22px; height: 22px; flex: none; }
+.flist td.fn small { display: block; font-size: 11px; color: #777; }
+.flist td.fn em { color: #a01a12; font-size: 11px; }
+.flist td.num { text-align: right; white-space: nowrap; }
+.flist td.nowrap { white-space: nowrap; }
+.flist tr[data-id] { cursor: default; }
+.flist tr[data-id]:not(.sel):hover td { background: #eef3ff; }   /* not on the selected row: white text on pale blue vanished */
+.flist tr.sel td { background: #000080; color: #fff; }
+.flist tr.sel td small, .flist tr.sel td em { color: #dde; }
+.pick-hint { font-size: 12px; color: #555; margin-bottom: 4px; }
+.pick-list { max-height: 330px; overflow: auto; background: #fff; }

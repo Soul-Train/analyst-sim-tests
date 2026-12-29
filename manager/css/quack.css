@@ -1,0 +1,60 @@
+/* Quack: off-brand team chat */
+.quack-app { flex: 1; min-height: 0; display: flex; margin: 2px; border: 2px solid; border-color: var(--mid) var(--light) var(--light) var(--mid); }
+.q-side { width: 190px; flex: none; background: #3E2A5E; color: #E8DDF5; padding: 8px 0; overflow-y: auto; font-family: Verdana, sans-serif; }
+.q-brand { font-weight: bold; font-size: 18px; color: #FFE14D; padding: 0 12px 8px; border-bottom: 1px solid #5A4380; }
+.q-me { display: flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #5A4380; }
+.q-sect { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; padding: 10px 12px 4px; }
+.q-item { display: flex; align-items: center; gap: 6px; padding: 5px 12px; cursor: pointer; font-size: 13px; position: relative; }
+.q-item:hover { background: #4E3874; }
+.q-item.sel { background: #1F7FB5; color: #fff; }
+.q-item.unread { font-weight: bold; color: #fff; }
+.q-hash { opacity: 0.7; width: 20px; text-align: center; }
+.q-badge { display: none; margin-left: auto; background: var(--dirty); color: #fff; border-radius: 9px; font-size: 11px; padding: 0 6px; line-height: 17px; }
+.q-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #3E2A5E; margin-left: -12px; margin-top: 12px; flex: none; background: #888; }
+.q-me .q-dot { margin-left: -14px; }
+.q-dot.on { background: #3CB043; }
+.q-dot.away { background: #F2C230; }
+.q-dot.busy { background: #D9342B; }
+
+.q-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+.q-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid #ccc; flex: none; }
+.q-head .sp { flex: 1; }
+.q-head .bevel-btn { height: 24px; font-weight: bold; font-size: 12px; }
+.q-title { font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+.q-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px; }
+.q-empty { color: #888; font-size: 13px; padding: 20px; text-align: center; }
+.q-msg { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+.q-bubble { min-width: 0; }
+.q-meta { font-size: 12px; color: #555; }.q-meta span { font-size: 11px; color: #999; }
+.q-bubble .read-line { margin: 2px 0; line-height: 1.6; }
+.q-bubble .sticky { margin: 6px 0 4px 6px; }
+.q-msg.mine .q-meta b { color: #1F7FB5; }
+.q-typing { height: 20px; padding: 0 12px; font-size: 12px; color: #666; flex: none; display: flex; align-items: center; gap: 6px; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: #888; animation: dot 1s infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+/* the same three dots next to someone's name in the left bar while they're typing */
+.q-sidedots { margin-left: 6px; vertical-align: middle; }
+.q-sidedots i { width: 5px; height: 5px; }
+.q-muted { margin-left: 4px; font-size: 11px; opacity: 0.8; }
+.q-item.muted-row { opacity: 0.75; }
+.q-profile { display: flex; gap: 14px; align-items: center; font-size: 14px; line-height: 1.5; padding: 6px 4px; }
+@keyframes dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+.q-compose { flex: none; }
+/* Locked to #general during the Boss's Day 1 call (QuackApp.lockTo) */
+.q-item.q-off { opacity: 0.35; cursor: not-allowed; }
+.q-locked [data-huddle], .q-locked [data-cal] { opacity: 0.4; cursor: not-allowed; }
+/* They muted you (Work.mutedMe) */
+.q-mutebar { flex: none; margin: 0 8px 4px; padding: 6px 10px; background: #d6d6d6; border: 1px solid #9a9a9a; color: #333; font-size: 13px; }
+.q-mutebar small { color: #555; margin-left: 6px; }
+.q-msg.undeliv .q-bubble { opacity: 0.6; }
+.q-nodeliv { color: #B3221B; font-size: 11px; font-weight: bold; }
+.q-compose .compose { border-top: 1px solid #ccc; padding: 6px 8px 8px; }
+.q-compose .send-btn { min-width: 80px; height: 30px; font-size: 14px; }
+.q-compose .attach-btn { height: 28px; font-size: 12px; }
+.q-side { display: flex; flex-direction: column; }
+.q-side-foot { margin-top: auto; display: flex; gap: 5px; padding: 10px 8px 4px; border-top: 1px solid #5A4380; }
+/* one line each, icon and word centered together (Josh, Nov 8: the words wrapped under the icons) */
+.q-side-foot .bevel-btn { flex: 1; min-width: 0; height: 24px; font-size: 11px; font-weight: bold; padding: 0 2px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; overflow: hidden; }

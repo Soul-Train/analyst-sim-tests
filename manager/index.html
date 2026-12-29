@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manager: one project</title>
+<meta name="claude:search" content="A playable test of an office comedy game: you are the manager, with one project and two people to hand the work to. Played with a mouse and keyboard on a computer, on a cartoon office desktop with email, chat and spreadsheets. Has sound.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page shared online (CLAUDE.md > Sharing the demo). The same page as ../../index.html without the title card's
+     buttons; build.js here opens the Manager test. Keep the css and script lists in step with index.html. -->
+<link rel="stylesheet" href="css/os.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/grid.css">
+<link rel="stylesheet" href="css/moral.css">
+<link rel="stylesheet" href="css/inbox.css">
+<link rel="stylesheet" href="css/insight.css">
+<link rel="stylesheet" href="css/files.css">
+<link rel="stylesheet" href="css/quack.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/meeting.css">
+<link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/payday.css">
+<link rel="stylesheet" href="css/interview.css">
+<link rel="stylesheet" href="css/offer.css">
+<link rel="stylesheet" href="css/slides.css">
+</head>
+<body>
+<div id="monitor">
+  <div class="bezel-brand">SYNERGEX <span>SyncView 17"</span></div>
+  <div class="bezel-led"></div>
+  <div id="stage">
+    <div id="desktop"></div>
+    <div id="taskbar">
+      <button id="start-btn" class="bevel-btn">Work</button>
+      <div id="task-tabs"></div>
+      <div id="tray" class="bevel-in">
+        <button id="snip-btn" class="tray-ic" title="Snip (screenshot)"></button>
+        <div id="notif" class="tray-ic" title="Quack"><span class="n-bell"></span><b class="tray-badge n-count"></b><span class="n-meter"><i class="n-fill"></i></span></div>
+        <div id="clock">9:00 AM</div>
+      </div>
+      <button id="fs-btn" class="bevel-btn" title="Full screen">&#x26F6;</button>
+    </div>
+    <div id="start-screen">
+      <div class="ss-card bevel-out">
+        <div class="titlebar"><span class="t-text">Welcome</span></div>
+        <div class="ss-body">
+          <div class="ss-title">Loading...</div>
+          <button id="continue" hidden></button><button id="interview-btn" hidden></button><button id="load-btn" hidden></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="notes"></div>
+</div>
+<script src="js/build.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/os.js"></script>
+<script src="js/game.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/tickets.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/files.js"></script>
+<script src="js/clip.js"></script>
+<script src="js/howto.js"></script>
+<script src="js/access.js"></script>
+<script src="js/password.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/comms.js"></script>
+<script src="js/compose.js"></script>
+<script src="js/work.js"></script>
+<script src="js/apps/inbox.js"></script>
+<script src="js/apps/board.js"></script>
+<script src="js/moral.js"></script>
+<script src="js/apps/grid.js"></script>
+<script src="js/apps/insight.js"></script>
+<script src="js/apps/files.js"></script>
+<script src="js/apps/quack.js"></script>
+<script src="js/apps/calendar.js"></script>
+<script src="js/apps/meeting.js"></script>
+<script src="js/apps/helpdesk.js"></script>
+<script src="js/apps/training.js"></script>
+<script src="js/apps/snip.js"></script>
+<script src="js/apps/slides.js"></script>
+<script src="js/apps/warehouse.js"></script>
+<script src="js/apps/radio.js"></script>
+<script src="js/apps/sharepit.js"></script>
+<script src="js/updates.js"></script>
+<script src="js/sleepy.js"></script>
+<script src="js/focus.js"></script>
+<script src="js/day.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/security.js"></script>
+<script src="js/stapley.js"></script>
+<script src="js/onboard.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/interview.js"></script>
+<script src="js/offer.js"></script>
+<script src="js/career.js"></script>
+<script src="js/careers.js"></script>
+<script src="js/standing.js"></script>
+<script src="js/payday.js"></script>
+<script src="js/save.js"></script>
+<script src="js/pause.js"></script>
+<script src="js/alttab.js"></script>
+<script src="js/dev.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

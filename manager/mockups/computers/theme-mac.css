@@ -1,0 +1,96 @@
+/* The Manager computer is the one that ISN'T a Windows PC (Josh, Dec 25: "essentially supposed to be a Mac").
+   Goes on top of css/theme-manager.css; js/dock.js builds the dock and the app name.
+   - One bar on top for whatever app you're in: its name, then its own menus (File, Help).
+   - A dock at the bottom instead of a taskbar and desktop icons.
+   - Windows: round buttons on the left, title in the middle, title bar and toolbar in one piece. */
+html.os-manager {
+  --title-a: #2E74E6;
+  --title-b: #2E74E6;
+  --face: #ECECEE;
+  --body: #ECECEE;
+  --edge: #D2D2D6;
+  --field: #C6C6CB;
+  --btn-edge: #C9C9CE;
+  --text: #1F1F22;
+  --pick: #DCE8FC;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --chrome: linear-gradient(180deg, #F3F3F5, #E4E4E7);
+  --menu-x: 200px;
+}
+:where(.os-manager) #stage {
+  background:
+    linear-gradient(#E9EAF1, #E9EAF1) 0 0 / 100% 26px no-repeat,        /* the bar on top */
+    radial-gradient(ellipse 900px 520px at 12% 105%, #F5A45B 0, rgba(245, 164, 91, 0) 70%),
+    radial-gradient(ellipse 800px 560px at 62% 112%, #E2567A 0, rgba(226, 86, 122, 0) 70%),
+    radial-gradient(ellipse 760px 560px at 100% 60%, #7A4FC9 0, rgba(122, 79, 201, 0) 72%),
+    linear-gradient(160deg, #1F3F8F, #3C62C4 45%, #7B4DB8);
+}
+
+/* ---------- the bar on top ---------- */
+.os-manager #desktop { top: 26px; bottom: 0; }
+.os-manager #taskbar { top: 0; bottom: auto; height: 26px; padding: 0 10px 0 4px; gap: 2px; background: none; border: 0; z-index: 8500; pointer-events: none; }
+.os-manager #taskbar > * { pointer-events: auto; }
+.os-manager #task-tabs { visibility: hidden; }
+.os-manager #start-btn, .os-manager #start-btn:hover:not(:disabled) { height: 22px; padding: 0 11px; border: 0; border-radius: 5px; background: none; color: #1F1F22; font: 14px var(--font); }
+.os-manager #start-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.1); }
+#mac-app { display: none; }
+.os-manager #mac-app { display: block; padding: 0 9px; font: bold 14px var(--font); }
+.os-manager #tray { height: 24px; }
+.os-manager #tray .tray-ic { height: 22px; }
+.os-manager #fs-btn { height: 22px; }
+/* the active window's own menu line, moved up into the bar (fixed = placed on the monitor, which os.js transforms) */
+.os-manager #desktop .ins-menubar:not(.ht-win *) { position: fixed; left: var(--menu-x); top: 34px; height: 26px; padding: 0; gap: 2px; border: 0; background: none; font-size: 14px; z-index: 5; }
+.os-manager #desktop .win.inactive .ins-menubar, .os-manager #desktop .ins-menubar .pbs-logo { display: none; }
+.os-manager #desktop .ins-menubar .menu-title { padding: 3px 9px; border: 0; border-radius: 5px; font: 14px var(--font); }
+.os-manager #desktop .ins-menubar .menu.open .menu-title { background: var(--title-a); color: #fff; border-radius: 0; }
+.os-manager #desktop .ins-menubar .menu-title .mt-arrow { display: none; }
+.os-manager #desktop .ins-menubar .menu-help { padding: 0 9px; }
+.os-manager #desktop .ins-menubar .menu-list { top: 26px; }
+.os-manager .menu-list, .os-manager .work-menu, .os-manager .ctx-menu { border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 7px; background: #F4F4F6; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.os-manager .menu-list button:hover, .os-manager .wm-i:hover { background: var(--title-a); color: #fff; }
+.os-manager .work-menu { left: 4px; top: 28px; bottom: auto; }
+.os-manager .wm-side { display: none; }
+
+/* ---------- the dock ---------- */
+#dock { display: none; }
+.os-manager #dock { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 8400; display: flex; gap: 10px; padding: 5px 12px 9px; border: 1px solid rgba(255, 255, 255, 0.45); border-bottom: 0; border-radius: 5px 5px 0 0; background: rgba(240, 240, 248, 0.42);   /* sits on the edge of the screen, no tiles behind the icons: the look up to 2019 */ box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); backdrop-filter: blur(14px); }
+.os-manager #dock .icon { position: relative; left: 0 !important; top: 0 !important; width: 46px; height: 46px; padding: 0; cursor: pointer; background: none; transition: transform 0.12s; }
+.os-manager #dock .icon:hover { transform: translateY(-5px) scale(1.1); }
+.os-manager #dock .icon svg { width: 44px; height: 44px; margin: 1px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+.os-manager #dock .icon > span { display: none; position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 4px 10px; border-radius: 6px; background: rgba(40, 40, 46, 0.9); color: #fff; font: 13px var(--font); white-space: nowrap; }
+.os-manager #dock .icon:hover > span { display: block; }
+.os-manager #dock .icon .badge { right: -5px; top: -5px; border: 0; }
+.os-manager #dock .icon.running::before { content: ''; position: absolute; left: 21px; bottom: -6px; width: 4px; height: 4px; border-radius: 2px; background: #1F1F22; }
+.os-manager #dock .icon.bounce { animation: dock-bounce 0.9s ease-in-out infinite; }
+@keyframes dock-bounce { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-16px); } }
+.os-manager #dock .icon.selected svg { filter: none; }
+.os-manager #dock .icon.help-me::after { top: auto; bottom: 56px; }
+.os-manager .upd { bottom: 80px; }
+.os-manager #meet-mini { top: 36px; }
+
+/* ---------- windows ---------- */
+.os-manager .win { border: 0; border-radius: 6px; background: var(--body); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 20px 50px rgba(0, 0, 0, 0.45); }
+.os-manager .win.inactive { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16), 0 8px 22px rgba(0, 0, 0, 0.28); }
+.os-manager .win .titlebar, .os-manager .win.inactive .titlebar { position: relative; height: 32px; padding: 0 12px; border-radius: 6px 6px 0 0; background: #F3F3F5; font: 14px var(--font); color: #3A3A3E; }
+.os-manager .win.inactive .titlebar { color: #A2A2A8; }
+.os-manager .win .titlebar .t-icon { order: 4; margin: 0 6px 0 auto; }
+.os-manager .win .titlebar .t-text { order: 5; flex: 0 1 auto; margin-right: auto; }
+.os-manager .win .titlebar .pbs-logo { order: 6; margin-left: 10px; font-weight: normal; }
+.os-manager .modal .titlebar .t-text { margin-left: auto; transform: translateX(-10px); }
+.os-manager .win .titlebar button, .os-manager .win .titlebar button:hover, .os-manager .win .titlebar .b-close:hover { width: 13px; height: 13px; margin: 0 8px 0 0; border: 0; border-radius: 50%; font-size: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.os-manager .win .titlebar .b-close, .os-manager .win .titlebar .b-close:hover { order: 1; background: #FF5F57; }
+.os-manager .win .titlebar .b-min, .os-manager .win .titlebar .b-min:hover { order: 2; background: #FFBD2E; }
+.os-manager .win .titlebar .b-max, .os-manager .win .titlebar .b-max:hover { order: 3; background: #28C940; }
+.os-manager #desktop .win.inactive .titlebar button { background: #D0D0D5; }
+.os-manager .win .titlebar .b-min::after, .os-manager .win .titlebar .b-max::after { display: none; }
+.os-manager .win .content { border-radius: 0 0 6px 6px; }
+.os-manager .ins-toolbar, .os-manager .grid-toolbar, .os-manager .inbox-toolbar { border: 0; border-bottom: 1px solid var(--edge); background: linear-gradient(180deg, #F3F3F5, #E6E6E9); }
+.os-manager .grid-status, .os-manager .ins-status, .os-manager .inbox-status, .os-manager .files-status { border: 0; border-top: 1px solid var(--edge); background: #F3F3F5; }
+.os-manager .bevel-btn { border-radius: 6px; }
+:where(.os-manager) .sheet th { background: #F3F3F5; color: #77777D; }
+.os-manager .modal-shade { background: rgba(0, 0, 0, 0.25); }
+
+/* notices come in on the right, under the bar, left of the meters */
+.os-manager #toasts { top: 36px; bottom: auto; right: 256px; flex-direction: column; }
+.os-manager .toast { border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 14px; background: rgba(246, 246, 249, 0.96); }
+.os-manager ::-webkit-scrollbar-thumb { background: #B4B4BA; border: 3px solid #F3F3F5; }

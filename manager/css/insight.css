@@ -1,0 +1,84 @@
+/* Insight: chart builder */
+.insight-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.ins-toolbar { display: flex; align-items: center; gap: 8px; height: 64px; padding: 4px 8px; flex: none; }
+.ins-toolbar .sp, .ins-status .sp { flex: 1; }
+.ins-files { display: flex; flex-direction: column; gap: 3px; }
+.ins-files .bevel-btn { height: 18px; font-size: 11px; font-weight: bold; padding: 0 6px; text-align: left; }
+.ins-toolbar { height: 70px; }
+.tb-sep { width: 2px; align-self: stretch; margin: 4px 2px; border-left: 1px solid var(--mid); border-right: 1px solid #fff; }
+.ins-src { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 10px; padding: 4px; background: #F2F2F2; border: 1px solid #ccc; flex-wrap: wrap; word-break: break-all; }
+.ins-src svg { width: 18px; height: 18px; flex: none; }
+.ins-src em { color: var(--dirty); font-weight: bold; font-style: normal; font-size: 11px; width: 100%; }
+.ins-nodata { color: #888; font-style: italic; }
+.type-btn { height: 36px; min-width: 84px; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; justify-content: center; }
+.type-btn i { width: 20px; height: 20px; display: block; }
+.type-btn i svg { width: 20px; height: 20px; display: block; }
+.type-btn.active { border-color: var(--dark) var(--light) var(--light) var(--dark); box-shadow: inset 1px 1px 0 var(--mid); background: #E4E4E4; }
+.pie-btn { }
+
+
+@keyframes wiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg) scale(1.03); } }
+
+.ins-main { flex: 1; min-height: 0; display: flex; gap: 2px; margin: 2px; }
+.ins-fields { width: 150px; flex: none; background: #fff; padding: 8px; }
+.ins-colors { width: 110px; flex: none; background: #fff; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.ins-head { font-weight: bold; font-size: 13px; margin-bottom: 8px; grid-column: 1 / -1; }
+.ins-fields .ins-head { margin-bottom: 8px; }
+.ins-tip { margin-top: 14px; font-size: 12px; color: #666; }
+
+.chip {
+  background: var(--body); padding: 7px 10px; margin-bottom: 8px; font-size: 14px; font-weight: bold;
+  border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light);
+  cursor: grab; touch-action: none;
+}
+.chip:hover { background: #D8D8D8; }
+.chip.ghost { position: absolute; z-index: 9999; width: 100px; pointer-events: none; opacity: 0.9; transform: rotate(-4deg); margin: 0; }
+
+.ins-canvas { flex: 1; min-width: 0; background: #fff; position: relative; display: flex; flex-direction: column; }
+.ins-canvas.hot { box-shadow: inset 0 0 0 4px var(--warn); background: #FFFBE0; }
+.ins-canvas /* A chart type picked before any field (Josh, Nov 12): an empty gray chart and a gray "Pick a field on the left". */
+.ghost-chart { margin: auto; width: 80%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ghost-chart svg { width: 100%; height: auto; }
+.ghost-msg { font-size: 20px; font-weight: bold; color: #999; }
+.drop-hint { margin: auto; font-size: 22px; font-weight: bold; color: #AAA; border: 3px dashed #CCC; padding: 40px 50px; }
+.ins-title { font-weight: bold; font-size: 15px; padding: 8px 12px 0; }
+.ins-canvas svg { flex: 1; min-height: 0; width: 100%; }
+
+/* Several charts on one page (Josh, Nov 15): the small + after Pie adds one. 2 = side by side, 3-4 = a 2×2. */
+.ins-toolbar .add-chart { min-width: 30px; font-weight: bold; font-size: 18px; padding: 0 8px; }
+.ins-canvas.multi { display: grid; gap: 6px; padding: 6px; box-sizing: border-box; }
+.ins-canvas.multi.n2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.ins-canvas.multi.n3, .ins-canvas.multi.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.ins-vis { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid #D0D0D0; cursor: pointer; }
+.ins-vis.sel { outline: 3px solid #1F5FBF; outline-offset: -1px; cursor: default; }
+.ins-vis.hot { box-shadow: inset 0 0 0 4px var(--warn); background: #FFFBE0; }
+.ins-vis .ins-title { font-size: 13px; padding: 6px 40px 0 8px; }
+.ins-vis .drop-hint { font-size: 15px; padding: 18px 14px; }
+.ins-vis .ghost-msg { font-size: 14px; }
+.vis-start { margin: auto; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.vis-start .bevel-btn { font-size: 14px; padding: 6px 12px; }
+/* The ⋯ on the picked chart, top right, and its menu */
+.vis-dots { position: absolute; right: 6px; top: 4px; z-index: 3; min-width: 32px; padding: 0 6px; font: bold 16px var(--font); line-height: 18px; }
+.vis-menu { position: absolute; right: 6px; top: 30px; z-index: 4; display: none; flex-direction: column; background: var(--face, #C0C0C0); min-width: 200px; }
+.vis-menu.open { display: flex; }
+.vis-menu button { border: 0; background: none; text-align: left; padding: 6px 10px; font: 13px var(--font); cursor: pointer; }
+.vis-menu button:hover { background: #000080; color: #fff; }
+
+.swatch {
+  width: 40px; height: 40px; border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light);
+  cursor: pointer; padding: 0;
+}
+.swatch.sel { outline: 3px solid #000; outline-offset: 1px; }
+
+.bar { transform-box: fill-box; transform-origin: 50% 100%; animation: barpop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes barpop { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.slice { transform-box: fill-box; transform-origin: 50% 50%; animation: slicepop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes slicepop { from { transform: scale(0); } to { transform: scale(1); } }
+.linedraw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: linedraw 0.7s ease-out forwards; }
+@keyframes linedraw { to { stroke-dashoffset: 0; } }
+.dot { transform-box: fill-box; transform-origin: 50% 50%; animation: slicepop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+.noanim .bar, .noanim .slice, .noanim .dot { animation: none; }
+.noanim .linedraw { animation: none; stroke-dashoffset: 0; }
+
+.ins-status { display: flex; gap: 8px; align-items: center; height: 28px; padding: 0 8px; flex: none; font-size: 13px; }
