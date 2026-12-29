@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PreQueL mockup T: the grid is the toy</title>
+<!-- Mockup only (Josh, Nov 18). SQL Server is only the costume: Object Explorer, the query tab, the Results grid.
+     The toy is the Results grid.
+       - The query is already written; each task has one or two glowing words.
+       - Press a word: Grid's four-quadrant fix wheel opens around it, one wedge per choice, each choice in its own
+         color; hold, drag onto a wedge and let go, like Grid (or let go in the middle and click a wedge). Every value
+         has one color everywhere (query word, wheel, sticky note), so you match Lee's color.
+       - The Results start out showing the table's rows as they are. Nothing runs until ▶ Execute, Alt+X or Ctrl+Enter
+         (F5 too); Execute then works on those rows in place.
+       - Execute plays the query one line at a time: that line lights up in the query and the status bar says what
+         it does; the rows it affects are marked first (red = about to go, blue = new, tinted = same group), then
+         they move: rows appear (FROM), client columns fill in (JOIN), marked rows fall out (WHERE), same-group rows
+         slide together and the total counts up (GROUP BY), unasked columns fold away (SELECT).
+       - The sticky note is the target: its rows tick green as the Results match; all green = Save lights up. -->
+<style>
+  :root { --face: #C0C0C0; --hi: #fff; --lo: #808080; --dk: #000; --title: #000080; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #008080; font: 13px Tahoma, Verdana, sans-serif; color: #000; min-height: 100vh; }
+  .top { display: flex; gap: 10px; align-items: center; padding: 10px 16px; color: #fff; flex-wrap: wrap; }
+  .top h1 { font-size: 16px; margin: 0 10px 0 0; }
+  .bev-out { background: var(--face); border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); box-shadow: inset -1px -1px var(--lo), inset 1px 1px #dfdfdf; }
+  .bev-in { border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); box-shadow: inset 1px 1px var(--dk); background: #fff; }
+  button.b { background: var(--face); border: 2px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); padding: 3px 10px; cursor: pointer; font: 13px Tahoma; }
+  button.b:active, button.b.on { border-color: var(--dk) var(--hi) var(--hi) var(--dk); background: #d6d6d6; }
+  button.b.on { font-weight: bold; }
+  button.b:disabled { color: #999; cursor: default; }
+  .stage { display: flex; gap: 18px; padding: 0 16px 16px; align-items: flex-start; }
+  .win { width: 1000px; flex: none; display: flex; flex-direction: column; height: 760px; }
+  .titlebar { background: linear-gradient(90deg, var(--title), #1084d0); color: #fff; font-weight: bold; padding: 3px 6px; }
+  .menubar { display: flex; gap: 14px; padding: 2px 8px; }
+  .toolbar { display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-top: 1px solid var(--lo); }
+  .toolbar .dbbox { padding: 2px 8px; min-width: 110px; font-weight: bold; }
+  .exec.ready { background: #FFF2A8; font-weight: bold; animation: ready 0.7s infinite alternate; }
+  .save.ready { background: #C9F2C9; font-weight: bold; animation: ready 0.7s infinite alternate; }
+  @keyframes ready { to { box-shadow: 0 0 0 3px #000; } }
+  .body { flex: 1; display: flex; min-height: 0; gap: 4px; padding: 4px; }
+  .oe { width: 190px; flex: none; display: flex; flex-direction: column; }
+  .pane-h { background: #d4d0c8; padding: 3px 6px; font-weight: bold; border-bottom: 1px solid var(--lo); font-size: 12px; }
+  .tree { flex: 1; overflow: auto; padding: 4px 2px; user-select: none; font-size: 12px; }
+  .node { display: flex; align-items: center; gap: 5px; padding: 2px 3px; white-space: nowrap; }
+  .node .tg { width: 10px; text-align: center; font: bold 11px monospace; color: #555; }
+  .node.used { background: #E6EEF9; font-weight: bold; }
+  .kids { margin-left: 12px; }
+  .main { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tabs { display: flex; gap: 2px; padding: 3px 4px 0; background: #d4d0c8; }
+  .tab { padding: 3px 12px; background: #d4d0c8; border: 1px solid var(--lo); border-bottom: none; border-radius: 4px 4px 0 0; font-size: 12px; }
+  .tab.on { background: #fff; font-weight: bold; }
+  /* the query: plain SQL; the only color is on the words to change */
+  .editor { padding: 10px 0; font: 17px Consolas, "Courier New", monospace; color: #222; position: relative; }
+  .ln { display: flex; align-items: center; min-height: 34px; position: relative; z-index: 1; }
+  /* the play bar: a green band that moves down the query at one steady speed (Josh, Nov 19: "steadily move down
+     at a set rate ... make it a green bar, not a yellow one, since we're already using yellow everywhere else") */
+  .playbar { position: absolute; left: 0; right: 0; z-index: 0; background: rgba(39, 174, 96, 0.16); border-bottom: 3px solid #27AE60;
+    box-shadow: inset 4px 0 0 #27AE60; opacity: 0; pointer-events: none; }
+  .playbar.on { opacity: 1; }
+  /* a word acting on the data: a copy of it flies down to the column it touches, which flashes as it lands
+     (Josh, Nov 19: "some kind of animation for any relevant piece of code to ... communicate that that is the line
+     of code affecting the data right in that moment") */
+  .chip { position: fixed; z-index: 70; padding: 1px 7px; background: #FFD43B; border: 2px solid #B38F00; border-radius: 4px; font: bold 14px Consolas, monospace;
+    white-space: nowrap; pointer-events: none; box-shadow: 0 3px 6px #0004; transition: left 0.38s ease-in, top 0.38s ease-in, transform 0.38s, opacity 0.2s; }
+  .cell.zap, .ghead.zap { animation: zap 0.6s ease-out; }
+  @keyframes zap { 0% { background: #FFD43B; box-shadow: 0 0 0 0 rgba(255, 212, 59, 0.9); } 100% { box-shadow: 0 0 0 12px rgba(255, 212, 59, 0); } }
+  .ln.echo { background: rgba(39, 174, 96, 0.16); box-shadow: inset 4px 0 0 #27AE60; }
+  /* a query that can't run: the bar stops red on that line, and the word that's wrong gets a red outline */
+  .playbar.stuck { background: rgba(231, 76, 60, 0.14); border-bottom-color: #E74C3C; box-shadow: inset 4px 0 0 #E74C3C; }
+  .tok.bad { box-shadow: 0 0 0 3px #E74C3C !important; animation: shake 0.35s ease-in-out 2; }
+  @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .ln .no { width: 34px; text-align: right; padding-right: 14px; color: #9AB; font-size: 12px; }
+  .ln.running .no::before { content: '▶ '; color: #1E8449; }
+  .kw { color: #1F3A93; font-weight: bold; }
+  .fix { cursor: pointer; padding: 2px 10px; margin: 0 2px; border-radius: 4px; border: 2px solid #0007; background: var(--c); font-weight: bold;
+    box-shadow: 0 2px 0 #0004; user-select: none; display: inline-block; animation: glow 0.9s ease-in-out infinite alternate; }
+  .fix.right { animation: none; }
+  .fix:hover { transform: translateY(-1px); }
+  .fix::after { content: ' ▾'; font-size: 12px; opacity: 0.6; }
+  .fix.right::after { content: ' ✓'; opacity: 1; }
+  @keyframes glow { to { box-shadow: 0 0 0 4px #000, 0 2px 0 #0004; } }
+  .tip { font: 12px Tahoma; color: #777; padding: 0 0 6px 48px; }
+  /* the play bar lighting each word, and what that word points at */
+  .tok { border-radius: 3px; transition: background 0.12s, box-shadow 0.12s; }
+  .tok.tokhi { background: #FFD43B; box-shadow: 0 0 0 3px #FFD43B; color: #000; }
+  .tok.tokdone:not(.fix) { background: #FFF6C9; }
+  .cell.hi { background: #FFE97A !important; box-shadow: inset 0 0 0 2px #E0B400; }
+  .cell.match { background: #FFE97A !important; }
+  .node.hi { background: #FFD43B !important; box-shadow: 0 0 0 2px #E0B400; }
+  .flytable { position: fixed; z-index: 60; transform-origin: 0 0; transition: left 0.5s ease-in-out, top 0.5s ease-in-out, transform 0.5s ease-in-out, opacity 0.45s; padding: 3px; }
+  .flytable .fth { font: bold 12px Tahoma; padding: 2px 6px; background: linear-gradient(90deg, var(--title), #1084d0); color: #fff; }
+  .flytable table { border-collapse: collapse; font: 12px Consolas, monospace; background: #fff; }
+  .flytable td, .flytable th { border: 1px solid #ccc; padding: 2px 6px; white-space: nowrap; }
+  .flytable .hi { background: #FFE97A; box-shadow: inset 0 0 0 2px #E0B400; }
+  /* the option wheel: Grid's fix wheel, four wedges around the word */
+  .wheel { position: absolute; z-index: 50; }
+  .wheel [data-w] { cursor: pointer; transition: transform 0.08s; transform-origin: 0 0; }
+  .wheel [data-w]:hover, .wheel [data-w].hot { transform: scale(1.08); }
+  .wheel [data-w]:hover path, .wheel [data-w].hot path { stroke: #000; stroke-width: 3; }
+  .wheel [data-w].off { cursor: default; } .wheel [data-w].off:hover { transform: none; }
+  .wheel .wl { font: bold 13px Consolas, monospace; }
+  .wheel .wc { font: bold 11px Consolas, monospace; }
+  /* the Results grid: rows are absolutely placed so they can slide, fall and squash */
+  .res { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .gridwrap { flex: 1; overflow: auto; position: relative; background: #fff; }
+  .empty { padding: 30px; text-align: center; color: #888; font-size: 14px; }
+  .ghead, .grow { position: absolute; left: 0; height: 28px; }
+  .ghead { top: 0; z-index: 2; background: #f0f0f0; width: 100%; border-bottom: 1px solid #ccc; }
+  .cell { position: absolute; top: 0; height: 28px; line-height: 28px; padding: 0 8px; border-right: 1px solid #e3e3e3; border-bottom: 1px solid #e3e3e3;
+    font: 14px Consolas, monospace; white-space: nowrap; overflow: hidden; transition: left 0.45s, width 0.45s, opacity 0.4s, transform 0.4s, background 0.3s; }
+  .ghead .cell { font-weight: bold; font-family: Tahoma; font-size: 12px; }
+  .cell.rn { background: #f0f0f0; color: #777; text-align: center; padding: 0; }
+  .cell.rn.ok { background: #C9F2C9; color: #1E8449; font-weight: bold; }
+  .cell.null { color: #aaa; font-style: italic; }
+  .cell.agg { font-weight: bold; }
+  .cell.new { background: #DCEBFF; }
+  .cell.fold { background: repeating-linear-gradient(45deg, #eee 0 6px, #ddd 6px 12px); color: #999; }
+  .grow { transition: top 0.5s ease-in-out, transform 0.55s ease-in, opacity 0.55s; width: 100%; }
+  .grow.doomed .cell:not(.rn) { background: #FFD6D6; text-decoration: line-through; color: #A33; }
+  .grow.fall { transform: translate(30px, 120px) rotate(5deg); opacity: 0; }
+  .grow.squash { opacity: 0; }
+  .cell.in { opacity: 0; transform: translateX(40px); }
+  .cell.out { opacity: 0; width: 0 !important; padding: 0; }
+  .status { display: flex; gap: 16px; padding: 5px 10px; font-size: 13px; background: #eee; border-top: 1px solid var(--lo); min-height: 28px; align-items: center; }
+  .stepname { font-weight: bold; color: #1F3A93; }
+  .status .err { color: #C0392B; font-family: Consolas, monospace; }
+  /* the sticky note */
+  .side { width: 270px; }
+  .sticky { background: #FFF59D; padding: 14px 16px 18px; box-shadow: 3px 4px 0 #0003; transform: rotate(1.2deg); font: 19px "Segoe Print", "Comic Sans MS", cursive; }
+  .sticky .who { font-size: 13px; color: #555; }
+  .sticky h3 { margin: 4px 0 8px; font-size: 20px; line-height: 1.7; font-weight: normal; }
+  .hl { padding: 0 5px; border-radius: 3px; background: var(--c); border: 2px solid #0005; }
+  .sticky table { border-collapse: collapse; font: 13px Consolas, monospace; margin-top: 6px; background: #fffbd0; }
+  .sticky td, .sticky th { border: 1px solid #c9b94a; padding: 2px 6px; }
+  .sticky td.tick { width: 22px; text-align: center; color: #bbb; }
+  .sticky tr.ok td { background: #D8F5D0; } .sticky tr.ok td.tick { color: #1E8449; font-weight: bold; }
+  .note { color: #fff; font-size: 12px; line-height: 1.6; margin-top: 16px; }
+  /* a new table: red NEW mark in the Object Explorer, and the side page that plugs it in */
+  .main { position: relative; }
+  .node.loose { cursor: pointer; background: #FFD6D6; animation: ready 0.7s infinite alternate; } .node .nw { background: #C0392B; color: #fff; font: bold 10px Tahoma; padding: 1px 4px; }
+  .plugpage { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #F4F5F6; }
+  .pmsg { height: 34px; padding: 0 20px; font: bold 16px/34px Consolas, monospace; color: #C0281A; } .pmsg.good { color: #1E8449; }
+  .pbody { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: flex-start; padding: 48px 24px 0; user-select: none; } .pbody svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; z-index: 0; } .pcard { position: relative; z-index: 1; }
+  .pright { display: flex; flex-direction: column; gap: 34px; } .pcard { border: 2px solid #000; background: #fff; width: max-content; } .pn { padding: 4px 8px; font-weight: bold; background: #d4d0c8; border-bottom: 1px solid #000; }
+  .pcols { display: flex; } .pcol b, .pcol span { display: block; height: 26px; line-height: 26px; padding: 0 9px; border: solid #ccc; border-width: 0 1px 1px 0; white-space: nowrap; } .pcol span { font: 14px/26px Consolas, monospace; } .pcol b { background: #f0f0f0; }
+  .pcol { position: relative; } .pcol i, .pcol u { display: block; height: 26px; border: solid #ccc; border-width: 0 1px 1px 0; text-align: center; text-decoration: none; font: 13px/25px Consolas, monospace; padding: 0 9px; } .pcol i { font-style: normal; font-size: 15px; background: #f0f0f0; } .pcol u { color: #666; }
+  .pcol u.blue { background: #8CC4F5; color: #000; font-weight: bold; } .pleft .pcol i, .pleft .pcol u.pick { cursor: pointer; } .pleft .pcol i:empty::before { content: '🔑'; opacity: .18; } .pleft .pcol i:empty:hover::before { opacity: .7; } .pleft .pcol u.pick::after { content: ' ▾'; }
+  .pleft .pcol b, .pleft .pcol span { cursor: grab; } .pcard .next { animation: ready 0.7s infinite alternate; position: relative; z-index: 2; } .px.next { animation: ready 0.7s infinite alternate; }
+  .pcol.src, .pcol.ok, .linking .pright .pcol:hover { box-shadow: 0 0 0 3px #000; z-index: 2; } .linking .pright .pcol { cursor: pointer; } .pcol.no { animation: shake 0.35s 1; }
+  .pcol span.bad, .pcol u.bad { background: #E63C2D !important; color: #fff; } .pcol span.hit { background: #BFE8B8; }
+  .tymenu { position: absolute; left: 0; top: 78px; z-index: 5; background: #fff; border: 2px solid #000; } .tymenu div { padding: 5px 16px; font: 15px Consolas, monospace; cursor: pointer; } .tymenu div:hover { box-shadow: inset 0 0 0 2px #000; } .tymenu .blue { background: #8CC4F5; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>PreQueL mockup T: the grid is the toy (Nov 18)</h1>
+  <span id="tasks"></span>
+  <label style="font-size:12px"><input type="checkbox" id="slow"> slow motion</label>
+  <label style="font-size:12px"><input type="checkbox" id="snd" checked> sound</label>
+  <a href="../tests/prequel-sounds.html" id="hear" style="color:#fff;font-size:12px">hear each sound</a>
+  <script>if (self !== top) document.getElementById('hear').remove();   // inside the engineer toys (shared online without that page)</script>
+</div>
+<div class="stage">
+  <div class="win bev-out">
+    <div class="titlebar">🗄️ PreQueL Studio - SQLQuery1.pql - PREQUEL-SRV01.SALES_DW</div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Query</span><span>Tools</span><span>Help</span></div>
+    <div class="toolbar">
+      <div class="dbbox bev-in">SALES_DW</div>
+      <button class="b exec" id="exec">▶ Execute</button>
+      <button class="b save" id="save" disabled>💾 Save results</button>
+    </div>
+    <div class="body">
+      <div class="oe bev-in"><div class="pane-h">Object Explorer</div><div class="tree" id="tree"></div></div>
+      <div class="main">
+        <div class="bev-in"><div class="tabs"><span class="tab on">SQLQuery1.pql</span></div><div class="editor" id="editor"></div><div class="tip">Click a glowing word to change it, then ▶ Execute (Alt+X or Ctrl+Enter).</div></div>
+        <div class="res bev-in">
+          <div class="tabs"><span class="tab on">▦ Results</span></div>
+          <div class="gridwrap" id="grid"></div>
+          <div class="status" id="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="sticky" id="sticky"></div>
+    <div class="note">Click a glowing word: the fix wheel opens around it. Pick the wedge that's the same color as the word on the sticky note, then ▶ Execute (Alt+X or Ctrl+Enter) and watch each line of the query do its part.</div>
+  </div>
+</div>
+
+<script src="prequel-sounds.js"></script>
+<script>
+// Sounds: one per kind of moment (mockups/prequel-sounds.js; hear them all on tests/prequel-sounds.html)
+const sndBox = document.getElementById('snd');
+if (PQS.muted) sndBox.checked = false;
+sndBox.addEventListener('change', () => { PQS.muted = !sndBox.checked; });
+// ---------- data ----------
+const S = (SaleID, ClientID, Revenue, Status) => ({ SaleID, ClientID, Revenue, Status });
+const TABLES = {
+  sales: { name: 'dbo.sales', cols: ['SaleID', 'ClientID', 'Revenue', 'Status'],
+    rows: [S(1,'C01',1200,'Closed'), S(2,'C02',800,'Open'), S(3,'C03',1500,'Closed'), S(4,'C04',950,'Closed'), S(5,'C05',600,'Open'),
+      S(6,'C06',1100,'Closed'), S(7,'C01',400,'Open'), S(8,'C02',1300,'Closed'), S(9,'TEST',9999,'TEST'), S(10,'C04',null,'Open'),
+      S(11,'C03',700,'Open'), S(12,'C05',1000,'Closed'), S(13,'C06',300,'Open'), S(14,'TEST',5000,'TEST'), S(15,'C02',null,'Closed'), S(16,'C04',650,'Open')] },
+  clients: { name: 'dbo.clients', cols: ['ClientID', 'Name', 'Region'],
+    rows: [['C01','Acme','North'], ['C02','Brightline','South'], ['C03','Cobalt','East'], ['C04','Dunmore','West'], ['C05','Elmwood','North'], ['C06','Fairview','East']]
+      .map(([ClientID, Name, Region]) => ({ ClientID, Name, Region })) },
+  backup: { name: 'dbo.sales_2019_backup', cols: ['SaleID', 'ClientID', 'Revenue', 'Status'],
+    rows: [S(101,'C01',900,'Closed'), S(102,'C02',700,'Closed'), S(103,'C03',1200,'Open'), S(104,'C04',500,'Closed'), S(105,'C05',450,'Open'),
+      S(106,'C06',800,'Closed'), S(107,'C02',600,'Open'), S(108,'C03',300,'Closed'), S(109,'TEST',1234,'TEST'), S(110,'C04',null,'Open')] },
+  // Brand new, so it isn't connected to anything (loose): its Buyer column has to be matched once, on the side page, then never again
+  web: { name: 'dbo.web_sales', loose: true, cols: ['OrderID', 'Buyer', 'Revenue', 'Status'],
+    rows: [[1,'C01',500,'Closed'], [2,'C03',500,'Closed'], [3,'C02',300,'Open'], [4,'C06',450,'Closed'], [5,'C04',600,'Closed'], [6,'C01',250,'Open'], [7,'C05',350,'Closed'], [8,'C02',800,'Closed']]
+      .map(([OrderID, Buyer, Revenue, Status]) => ({ OrderID, Buyer, ClientID: Buyer, Revenue, Status })) },
+  dates: { name: 'dbo.dates', cols: ['Day', 'Month'], rows: [['Jul 8', 'July'], ['Aug 5', 'August'], ['Sep 3', 'September']].map(([Day, Month]) => ({ Day, Month })) }
+};
+
+// ---------- every choice has one color: query word, wheel wedge, sticky note ----------
+const VC = { Open: '#FFD84D', Closed: '#8EC5FF', TEST: '#CFCFCF',
+  Status: '#FFB574', Region: '#CDA8FF', Name: '#FF9FCF',
+  sales: '#7FE0CF', backup: '#D9BC94' };
+// pale tints to mark the rows of one group while they gather
+const GROUP_TINT = ['#FFE9A8', '#D7F0C8', '#D6E6FF', '#F6D6F0', '#FFDCC2', '#D9F2F2'];
+
+// ---------- tasks ----------
+const TASKS = [
+  { who: 'Lee', note: c => `all the ${c('st')} deals`, fixes: [{ id: 'st', vals: ['Open', 'Closed', 'TEST'], want: 'Closed', show: v => `'${v}'` }],
+    q: f => ({ select: ['*'], from: 'sales', where: ['Status', f.st] }) },
+  { who: 'Lee', note: c => `Closed revenue by ${c('grp')}`, fixes: [
+      { id: 'sel', vals: ['Status', 'Region', 'Name'], want: 'Region', show: v => v },
+      { id: 'grp', vals: ['Status', 'Region', 'Name'], want: 'Region', show: v => v }],
+    q: f => ({ select: [f.sel, 'SUM(Revenue)'], from: 'sales', join: true, where: ['Status', 'Closed'], group: f.grp }) },
+  { who: 'Dana', note: c => `${c('st')} deals per client,<br>from ${c('tb')}`, fixes: [
+      { id: 'st', vals: ['Closed', 'Open', 'TEST'], want: 'Open', show: v => `'${v}'` },
+      { id: 'tb', vals: ['backup', 'sales'], want: 'sales', show: v => TABLES[v].name }],
+    q: f => ({ select: ['Name', 'COUNT(SaleID)'], from: f.tb, join: true, where: ['Status', f.st], group: 'Name' }) },
+  { who: 'Dana', fresh: 'web', note: c => `Closed <b>web</b> revenue by ${c('grp')}`, fixes: [
+      { id: 'sel', vals: ['Status', 'Region', 'Name'], want: 'Region', show: v => v },
+      { id: 'grp', vals: ['Status', 'Region', 'Name'], want: 'Region', show: v => v }],
+    q: f => ({ select: [f.sel, 'SUM(Revenue)'], from: 'web', join: true, where: ['Status', 'Closed'], group: f.grp }) }
+];
+let task = 0, val = {};
+const fixOf = id => TASKS[task].fixes.find(x => x.id === id);
+const reset = () => { val = Object.fromEntries(TASKS[task].fixes.map(x => [x.id, x.vals[0]])); };
+const curQ = () => TASKS[task].q(val);
+
+function agg(s, k, rs) {
+  const a = s.match(/^(SUM|COUNT)\((\w+)\)$/); if (!a) return k;
+  const vs = rs.map(r => r[a[2]]).filter(v => v != null);
+  return a[1] === 'COUNT' ? vs.length : vs.length ? vs.reduce((x, y) => x + y, 0) : null;
+}
+function result(Q) {
+  let rows = TABLES[Q.from].rows.map(r => ({ ...r }));
+  if (Q.join) rows = rows.flatMap(r => { const c = TABLES.clients.rows.find(x => x.ClientID === r.ClientID); return c ? [{ ...r, ...c }] : []; });
+  if (Q.where) rows = rows.filter(r => r[Q.where[0]] === Q.where[1]);
+  if (!Q.group) { const cols = Q.select[0] === '*' ? TABLES[Q.from].cols : Q.select; return { cols, rows: rows.map(r => cols.map(c => r[c])) }; }
+  const m = new Map(); rows.forEach(r => { const k = r[Q.group]; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+  return { cols: Q.select, rows: [...m.entries()].map(([k, rs]) => Q.select.map(s => agg(s, k, rs))) };
+}
+const target = () => result(TASKS[task].q(Object.fromEntries(TASKS[task].fixes.map(x => [x.id, x.want]))));
+
+// ---------- the query text ----------
+const ed = document.getElementById('editor');
+// Every word is a token the play bar can light up; data-role says what it points at in the data:
+// col:<name> a column, agg:<name> the column a COUNT/SUM reads, table:<id> a table (Object Explorer), val:<v> a value,
+// on:<name> the column a JOIN matches on, star = every column.
+function drawQuery() {
+  const t = TASKS[task], FX = new Proxy({}, { get: (o, k) => ({ __fix: k }) }), Q = t.q(FX);
+  const tok = (role, html, cls = '') => `<span class="tok ${cls}" data-role="${role}">${html}</span>`;
+  const kw = s => tok('kw', s, 'kw');
+  const fixed = (p, role) => { const x = fixOf(p.__fix), v = val[x.id]; return `<span class="tok fix ${v === x.want ? 'right' : ''}" data-role="${role(v)}" style="--c:${VC[v]}" data-fix="${x.id}">${x.show(v)}</span>`; };
+  const selItem = p => (p && p.__fix ? fixed(p, v => 'col:' + v) : p === '*' ? tok('star', '*') : /^(SUM|COUNT)/.test(p)
+    ? tok('agg:' + p.match(/\((\w+)\)/)[1] + ':' + p, `<span class="kw">${p.replace(/\(.*/, '')}</span>(${p.match(/\((\w+)\)/)[1]})`) : tok('col:' + p, p));
+  const L = [['select', `${kw('SELECT')}&nbsp;${Q.select.map(selItem).join(',&nbsp;')}`],
+    ['from', `${kw('FROM')}&nbsp;${Q.from.__fix ? fixed(Q.from, v => 'table:' + v) : tok('table:' + Q.from, TABLES[Q.from].name)}`]];
+  if (Q.join) L.push(['join', `${kw('JOIN')}&nbsp;${tok('table:clients', 'dbo.clients')}&nbsp;${kw('ON')}&nbsp;${tok('on:ClientID', 'ClientID')}`]);
+  if (Q.where) L.push(['where', `${kw('WHERE')}&nbsp;${tok('col:' + Q.where[0], Q.where[0])}&nbsp;=&nbsp;${Q.where[1].__fix ? fixed(Q.where[1], v => 'val:' + v) : tok('val:' + Q.where[1], `'${Q.where[1]}'`)}`]);
+  if (Q.group) L.push(['group', `${kw('GROUP BY')}&nbsp;${Q.group.__fix ? fixed(Q.group, v => 'col:' + v) : tok('col:' + Q.group, Q.group)}`]);
+  ed.innerHTML = L.map(([k, h], i) => `<div class="ln" data-k="${k}"><span class="no">${i + 1}</span><span>${h}</span></div>`).join('');
+}
+// The play bar: a green band, one line tall, that moves down the query without stopping. Each line gets as long as
+// its work takes (Josh, Nov 19: "speed up and slow down based on the amount of code it has to get through"): it slides
+// quickly over SELECT * and FROM, slowly over a WHERE that drops rows. Within a line it moves at a steady speed.
+// running(k) only marks which line the band is on.
+function playbar() { let b = ed.querySelector('.playbar'); if (!b) { b = document.createElement('div'); b.className = 'playbar'; ed.prepend(b); } return b; }
+function startBar(first) {
+  const b = playbar();
+  b.style.transition = 'none'; b.style.top = first.offsetTop + 'px'; b.style.height = first.offsetHeight + 'px'; b.offsetWidth;
+  b.classList.remove('stuck'); ed.querySelectorAll('.tok.bad').forEach(t => t.classList.remove('bad'));
+  b.classList.add('on');
+}
+// slide the band from where it is to y over ms, at one speed
+function moveBar(y, ms) { const b = playbar(); b.style.transition = `top ${ms}ms linear, opacity 0.25s`; b.style.top = y + 'px'; }
+// How long a line of the query needs, from what it will do to these rows (the same pauses play() uses below).
+function lineTime(k, Q) {
+  const DROP = 320 + 260 + 100, rows = TABLES[Q.from].rows;
+  const joined = Q.join ? rows.filter(r => TABLES.clients.rows.some(c => c.ClientID === r.ClientID)) : rows;
+  if (k === 'select') {
+    const cols = TABLES[Q.from].cols;
+    return 150 + Q.select.reduce((n, s) => n + (s === '*' ? 320 : /\(/.test(s) ? 320 : cols.includes(s) ? 300 : 400), 0)
+      + (Q.select[0] !== '*' ? 220 : 0);
+  }
+  if (k === 'from') return 450;
+  if (k === 'join') return 150 + 390 + 230 + rows.length * 8 + 160 + (joined.length < rows.length ? DROP : 0);
+  if (k === 'where') return 150 + 180 + 300 + (joined.some(r => r[Q.where[0]] !== Q.where[1]) ? DROP : 200);
+  if (k === 'group') return 150 + 220 + 500 + 650;
+  return 400;
+}
+function stopBar() { const b = ed.querySelector('.playbar'); if (b) { b.classList.remove('on'); b.style.transition = 'opacity 0.25s'; } }
+const running = k => ed.querySelectorAll('.ln').forEach(l => l.classList.toggle('running', l.dataset.k === k));
+const waitUntil = t => new Promise(r => setTimeout(r, Math.max(0, t - performance.now())));
+
+// Break a label into lines of about n characters, at underscores where it can ("sales_2019_backup" -> "sales_2019", "_backup").
+function wrapLabel(s, n) {
+  if (s.length <= n) return [s];
+  const parts = s.split(/(?=_)/), out = [];
+  parts.forEach(p => { if (out.length && (out[out.length - 1] + p).length <= n) out[out.length - 1] += p; else out.push(p); });
+  return out.flatMap(l => (l.length > n + 2 ? [l.slice(0, n), l.slice(n)] : [l])).slice(0, 3);
+}
+// ---------- the fix wheel: Grid's four wedges (top, right, bottom, left), one choice per wedge ----------
+let wheel = null;
+const closeWheel = () => { if (wheel) { wheel.remove(); wheel = null; } };
+// Press on a word: the wheel opens under the pointer's spot (the word's center). Like Grid: hold, drag onto a wedge,
+// let go to pick it (Josh, Nov 18). Let go without dragging and the wheel stays open for a click instead.
+let drag = null;
+const wedgeAt = (px, py) => { if (!drag) return null; const dx = px - drag.cx, dy = py - drag.cy;
+  if (Math.hypot(dx, dy) < 30) return null; return drag.slots[Math.floor(((Math.atan2(dy, dx) * 180 / Math.PI) + 360 + 135) % 360 / 90)] || null; };
+const pickValue = (x, v) => { if (!v) return; val[x.id] = v; closeWheel(); (v === x.want ? PQS.pickRight : PQS.pick)(); drawQuery(); drawSticky(); drawTree(); markDirty(); };
+document.addEventListener('pointermove', e => { if (!drag || !wheel) return; const v = wedgeAt(e.clientX, e.clientY);
+  if (v !== drag.hot) { drag.hot = v; if (v) PQS.hover(); }
+  wheel.querySelectorAll('[data-w]').forEach(g => g.classList.toggle('hot', !!v && g.dataset.w === v)); });
+// The click that ends the opening press must not close the wheel (Josh, Nov 18: click, let go, then click a wedge).
+let swallowClick = false;
+document.addEventListener('pointerup', e => { if (!drag) return; const v = wedgeAt(e.clientX, e.clientY), x = drag.x; drag = null;
+  if (v) pickValue(x, v); else swallowClick = true; });   // let go over a wedge = pick it; over the middle = the wheel stays open for a click
+ed.addEventListener('pointerdown', e => {
+  const f = e.target.closest('.fix'); if (!f || e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation(); closeWheel();
+  const x = fixOf(f.dataset.fix), r = f.getBoundingClientRect();
+  const R = 92, r0 = 30, D = Math.PI / 180, pt = (a, rr) => `${(rr * Math.cos(a)).toFixed(1)} ${(rr * Math.sin(a)).toFixed(1)}`;
+  const slots = [0, 1, 2, 3].map(i => x.vals[i]);            // top, right, bottom, left; an empty wedge if fewer choices
+  const wedge = (v, i) => {
+    const a0 = (-135 + i * 90) * D, a1 = (-45 + i * 90) * D, mid = (a0 + a1) / 2, lx = 60 * Math.cos(mid), ly = 60 * Math.sin(mid);
+    const now = v === val[x.id];
+    // Long names fit their wedge (Josh, Nov 19: table names ran outside the wheel): no "dbo." prefix here (the query
+    // still shows it), and anything long breaks onto two lines at an underscore.
+    const lines = v ? wrapLabel(x.show(v).replace(/^dbo\./, ''), 10) : [];
+    const y0 = ly + 5 - (lines.length - 1) * 7 - (now ? 5 : 0);
+    return `<g data-w="${v || ''}" class="${v ? '' : 'off'}"><path d="M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r0)} A${r0} ${r0} 0 0 0 ${pt(a0, r0)}Z" fill="${v ? VC[v] : '#e6e6e6'}" stroke="#fff" stroke-width="2"/>
+      ${v ? `<text class="wl" x="${lx}" y="${y0}" text-anchor="middle">${lines.map((s, i) => `<tspan x="${lx}" dy="${i ? 14 : 0}">${s}</tspan>`).join('')}</text>${now ? `<text x="${lx}" y="${y0 + lines.length * 14 + 2}" text-anchor="middle" font-size="10" font-family="Tahoma">(now)</text>` : ''}` : ''}</g>`;
+  };
+  wheel = document.createElement('div'); wheel.className = 'wheel';
+  wheel.style.left = r.left + r.width / 2 + scrollX - 120 + 'px'; wheel.style.top = r.top + r.height / 2 + scrollY - 120 + 'px';
+  wheel.innerHTML = `<svg width="240" height="240" viewBox="-120 -120 240 240"><circle r="${R + 6}" fill="rgba(0,0,0,0.25)"/>${slots.map(wedge).join('')}
+    <circle r="${r0 - 3}" fill="#fff" stroke="#000" stroke-width="2"/><text class="wc" y="4" text-anchor="middle">${x.show(val[x.id]).replace(/'/g, '').replace(/^dbo\./, '').slice(0, 8)}</text></svg>`;
+  document.body.appendChild(wheel);
+  PQS.wheelOpen();
+  drag = { x, slots, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hot: null };
+  wheel.querySelectorAll('[data-w]').forEach(g => g.addEventListener('click', ev => { ev.stopPropagation(); pickValue(x, g.dataset.w); }));
+});
+document.addEventListener('click', e => { if (swallowClick) { swallowClick = false; return; } if (wheel && !wheel.contains(e.target)) closeWheel(); });
+
+// ---------- the Results grid ----------
+const grid = document.getElementById('grid'), statusEl = document.getElementById('status');
+const RH = 28, RN = 40, CW = { OrderID: 76, Buyer: 86, SaleID: 70, ClientID: 86, Revenue: 90, Status: 86, Name: 110, Region: 86 }, cw = c => CW[c] || 140;
+let playId = 0;
+const speed = () => (document.getElementById('slow').checked ? 2.5 : 1);
+const wait = ms => new Promise(r => setTimeout(r, ms * speed()));
+const fmt = v => (v == null ? 'NULL' : v);
+const say = (t, cls = 'stepname') => { statusEl.innerHTML = `<span class="${cls}">${t}</span>`; };
+// The table's rows, drawn into the grid as they are in the table (what the Results show before you run anything).
+let shownFrom = null;
+function rawRows(Q, cols, X) {
+  return TABLES[Q.from].rows.map((r, i) => {
+    const el = document.createElement('div'); el.className = 'grow'; el.style.top = (i + 1) * RH + 'px';
+    el.innerHTML = `<div class="cell rn" style="left:0;width:${RN}px">${i + 1}</div>` + cols.map(c => `<div class="cell ${r[c] == null ? 'null' : ''}" data-c="${c}" style="left:${X[c]}px;width:${cw(c)}px">${fmt(r[c])}</div>`).join('');
+    grid.appendChild(el); return { data: { ...r }, el };
+  });
+}
+function idleGrid() {
+  if (offline) return;
+  const Q = curQ(), cols = TABLES[Q.from].cols, X = layoutCols(cols);
+  grid.innerHTML = `<div class="ghead"><div class="cell rn" style="left:0;width:${RN}px"></div>${cols.map(c => `<div class="cell" style="left:${X[c]}px;width:${cw(c)}px">${c}</div>`).join('')}</div>`;
+  rawRows(Q, cols, X); shownFrom = Q.from;
+  say(`${TABLES[Q.from].name}: ${TABLES[Q.from].rows.length} rows. Press ▶ Execute (Alt+X or Ctrl+Enter) to run the query on them.`, '');
+  document.getElementById('exec').classList.add('ready');
+  document.getElementById('save').disabled = true; document.getElementById('save').classList.remove('ready');
+  document.querySelectorAll('#sticky tr.ok').forEach(tr => tr.classList.remove('ok'));
+  if (TABLES[Q.from].loose) needsPlug(Q.from);
+}
+// ---------- a new table: a side page you visit once (Josh, Dec 26: "a side page of the SQL server that we only check in whenever
+// there's a new table. Once we connect the table correctly, we never touch it again") ----------
+function needsPlug(id) { document.getElementById('exec').classList.remove('ready'); say(`${TABLES[id].name} isn't connected to anything yet. Open it on the left.`); }
+function closePlug() { const p = document.querySelector('.plugpage'); if (p) p.remove(); }
+// The real steps (Josh, Dec 27: "a little bit more involved and maybe a little less explained out in text up top"): give the table a key (only a column with no
+// repeats can be one), give Buyer the same type as ClientID, connect the two, save. Any order. A wrong try shows why on the data itself; the next step glows.
+// Connecting works as a drag or as two clicks (he asked for clicks on Dec 26). What's done stays done if the page closes.
+const TYPES = { web: { OrderID: 'int', Revenue: 'int', Status: 'varchar' }, clients: { ClientID: 'char(3)', Name: 'varchar', Region: 'varchar' }, dates: { Day: 'date', Month: 'varchar' } }, KEYS = { clients: 'ClientID', dates: 'Day' };
+function plugPage(id) {
+  closePlug(); closeWheel(); PQS.wheelOpen(); const T = TABLES[id], st = T.plug = T.plug || { key: null, type: 'text', linked: false }, p = document.createElement('div'); p.className = 'plugpage bev-in';
+  const card = k => `<div class="pcard" data-p="${k}"><div class="pn">▦ ${TABLES[k].name}</div><div class="pcols">${TABLES[k].cols.map(c => `<div class="pcol" data-c="${c}"><i>${KEYS[k] === c ? '🔑' : ''}</i><b>${c}</b><u class="${c === 'ClientID' ? 'blue' : ''}">${TYPES[k][c] || ''}</u>${TABLES[k].rows.map(r => `<span>${fmt(r[c])}</span>`).join('')}</div>`).join('')}</div></div>`;
+  p.innerHTML = `<div class="tabs"><span class="tab on">Diagram: ${T.name}</span><span style="flex:1"></span><button class="b save ps" disabled>💾 Save</button> <button class="b px">✕</button></div>
+    <div class="pbody"><svg></svg><div class="pleft">${card(id)}</div><div class="pright">${card('clients')}${card('dates')}</div></div><div class="pmsg"></div>`;
+  document.querySelector('.main').appendChild(p);
+  const $ = q => p.querySelector(q), body = $('.pbody'), svg = $('svg'), save = $('.ps'), buyer = $('.pleft [data-c="Buyer"]'), client = $('.pright [data-c="ClientID"]'), ty = buyer.querySelector('u'), match = client.querySelector('u'); let src = null;
+  const at = e => { const b = body.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }, mid = c => { const b = body.getBoundingClientRect(), r = c.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top - b.top }; };
+  const line = d => { svg.innerHTML = d ? `<path d="${d}" stroke="#000" stroke-width="9"/><path d="${d}" stroke="#8CC4F5" stroke-width="5"/>` : ''; };
+  const tell = (t, good) => { $('.pmsg').textContent = t; $('.pmsg').classList.toggle('good', !!good); };
+  const flash = els => { PQS.error(); els.forEach(e => e.classList.add('bad')); setTimeout(() => els.forEach(e => e.classList.remove('bad')), 1100); };
+  const drop = () => { if (src) src.classList.remove('src'); src = null; p.classList.remove('linking'); if (!st.linked) line(''); };
+  function refresh() {
+    p.querySelectorAll('.pleft .pcol').forEach(c => { const k = c.querySelector('i'); k.textContent = st.key === c.dataset.c ? '🔑' : ''; k.classList.toggle('next', !st.key); });
+    const same = st.type === 'char(3)'; ty.textContent = st.type; ty.className = (same ? 'blue' : '') + (st.linked ? '' : ' pick') + (st.key && !same ? ' next' : '');
+    buyer.querySelector('b').classList.toggle('next', !!st.key && same && !st.linked);
+    if (st.linked) { const a = mid(buyer), b = mid(client), up = mid($('.pleft .pcol')).y - 44; line(`M${a.x} ${a.y - 28}V${up}H${b.x}V${b.y - 28}`); buyer.classList.add('ok'); client.classList.add('ok'); }
+    const all = st.key && st.linked; save.disabled = !all; save.classList.toggle('ready', !!all);
+  }
+  function link(from, to) {
+    drop(); const a = from.dataset.c, b = to.dataset.c;
+    if (from !== buyer || to !== client) { PQS.notYet(); to.classList.remove('no'); to.offsetWidth; to.classList.add('no'); tell(`${a} doesn't match ${b}`); return; }
+    if (st.type !== 'char(3)') { flash([ty, match]); tell(`Types don't match: ${st.type} ≠ char(3)`); return; }
+    st.linked = true; PQS.pickRight(); refresh(); tell('');
+    // now they can talk: every order finds its client
+    const mine = [...buyer.querySelectorAll('span')], rows = TABLES.clients.rows;
+    mine.forEach((s, i) => setTimeout(() => {
+      if (!p.isConnected) return; const n = rows.findIndex(r => r.ClientID === s.textContent), hit = [s, ...[...client.parentNode.children].map(c => c.querySelectorAll('span')[n])];
+      p.querySelectorAll('.hit').forEach(h => h.classList.remove('hit')); hit.forEach(h => h.classList.add('hit')); PQS.fillTick(i); if (i === mine.length - 1) tell(`✔ ${mine.length} of ${mine.length} orders found their client`, true);
+    }, 250 + i * 230));
+  }
+  p.addEventListener('click', e => {
+    const menu = $('.tymenu'), opt = e.target.closest('.tymenu div'), key = e.target.closest('.pleft i'); if (menu) menu.remove();
+    if (e.target.closest('.px')) { closePlug(); return; }
+    if (e.target.closest('.ps')) {
+      if (save.disabled) return; PQS.save(); T.cols = T.cols.map(x => (x === 'Buyer' ? 'ClientID' : x)); T.loose = false; closePlug(); drawTree(); idleGrid(); const n = document.querySelector(`#tree .node[data-t="${id}"]`); if (n) n.classList.add('hi'); return;
+    }
+    if (opt) {
+      if (opt.textContent !== 'char(3)') { flash([...buyer.querySelectorAll('span')]); tell(`Can't turn C01 into ${opt.textContent}`); return; }
+      st.type = 'char(3)'; PQS.pickRight(); tell(''); refresh(); return;
+    }
+    if (key) {
+      const c = key.parentNode, cells = [...c.querySelectorAll('span')], twice = cells.filter(s => cells.some(o => o !== s && o.textContent === s.textContent));
+      if (twice.length) { flash(twice); tell(`${c.dataset.c} can't be the key: ${twice[0].textContent} is in there twice`); return; }
+      st.key = c.dataset.c; PQS.pickRight(); tell(''); refresh(); return;
+    }
+    if (e.target === ty && !st.linked && !menu) { const m = document.createElement('div'); m.className = 'tymenu'; m.innerHTML = '<div>int</div><div>date</div><div class="blue">char(3)</div>'; buyer.appendChild(m); PQS.wheelOpen(); }
+  });
+  p.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.pleft .pcol'); if (st.linked || e.button || !c || !e.target.matches('b, span')) return;
+    e.preventDefault(); drop(); src = c; c.classList.add('src'); p.classList.add('linking'); PQS.pick();
+  });
+  p.addEventListener('pointermove', e => { if (!src) return; const a = mid(src), b = at(e); line(`M${a.x} ${a.y + 40}L${b.x} ${b.y}`); });
+  p.addEventListener('pointerup', e => { // let go on a column = connect. Let go where it started = it stays picked, and the next click connects
+    if (!src) return; const t = document.elementFromPoint(e.clientX, e.clientY), to = t && t.closest('.pright .pcol'); if (to) link(src, to); else if (!t || t.closest('.pcol') !== src) drop();
+  });
+  refresh();
+}
+document.getElementById('tree').addEventListener('click', e => { const n = e.target.closest('.loose'); if (n) plugPage(n.dataset.t); });
+function markDirty() {
+  if (offline) return;
+  if (TABLES[curQ().from].loose) { needsPlug(curQ().from); return; }
+  document.getElementById('exec').classList.add('ready');
+  document.getElementById('save').disabled = true; document.getElementById('save').classList.remove('ready');
+  say('Query changed: press ▶ Execute (Alt+X or Ctrl+Enter) to run it.');
+}
+function layoutCols(cols) { let x = RN; return Object.fromEntries(cols.map(c => { const at = x; x += cw(c); return [c, at]; })); }
+
+// (the earlier player, which ran FROM, JOIN, WHERE, GROUP BY, then SELECT and so jumped around the query; unused)
+async function playByLogicalOrder() {
+  const id = ++playId, Q = curQ(), alive = () => id === playId;
+  closeWheel(); running(null);
+  document.getElementById('exec').classList.remove('ready');
+  document.getElementById('save').disabled = true; document.getElementById('save').classList.remove('ready');
+  document.querySelectorAll('#sticky tr.ok').forEach(tr => tr.classList.remove('ok'));
+  if (Q.group && Q.select[0] !== Q.group) {     // SELECT one column, GROUP BY another: the real error
+    grid.innerHTML = `<div style="padding:12px;font:14px Consolas,monospace;color:#C0392B">Msg 8120, Level 16<br>Column '${Q.select[0]}' is invalid in the select list because it is not contained in the GROUP BY clause.</div>`;
+    say(`❌ Query failed: SELECT ${Q.select[0]} but GROUP BY ${Q.group}. They have to match.`, 'err');
+    PQS.error();
+    return;
+  }
+  PQS.execute();
+  grid.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'ghead'; grid.appendChild(head);
+  let cols = TABLES[Q.from].cols.slice(), X = layoutCols(cols);
+  const headCell = (c, cls = '') => { const d = document.createElement('div'); d.className = 'cell ' + cls; d.dataset.c = c; d.textContent = c; d.style.left = X[c] + 'px'; d.style.width = cw(c) + 'px'; head.appendChild(d); return d; };
+  head.innerHTML = `<div class="cell rn" style="left:0;width:${RN}px"></div>`; cols.forEach(c => headCell(c));
+  const repack = () => rows.forEach((r, i) => { r.el.style.top = (i + 1) * RH + 'px'; r.el.querySelector('.rn').textContent = i + 1; });
+  // mark the rows that will go (red, struck through), pause so you can see them, then they fall and the rest close up
+  const drop = async (keep, why) => {
+    const out = rows.filter(r => !keep(r));
+    if (!out.length) { say(why + ': every row stays'); await wait(700); return; }
+    out.forEach(r => r.el.classList.add('doomed')); say(`${why}: ${out.length} row${out.length > 1 ? 's' : ''} marked in red will go`); PQS.markRed();
+    await wait(850); if (!alive()) return;
+    out.forEach(r => r.el.classList.add('fall')); rows = rows.filter(keep); PQS.fall();
+    await wait(550); if (!alive()) return;
+    out.forEach(r => r.el.remove()); repack(); say(`${why}: ${rows.length} rows left`); PQS.settle();
+    await wait(550);
+  };
+
+  // 1. FROM: start from the whole table, the same rows that sit in the Results before you run anything
+  // (Josh, Nov 18: "start with all of the data at the bottom by default ... hitting Execute [should] change the default data")
+  const fromChanged = shownFrom !== Q.from;
+  let rows = rawRows(Q, cols, X);
+  running('from'); say(fromChanged ? `FROM ${TABLES[Q.from].name}: a different table, ${rows.length} rows` : `FROM ${TABLES[Q.from].name}: ${rows.length} rows`);
+  if (fromChanged) { PQS.from(); rows.forEach((r, i) => { r.el.style.opacity = 0; setTimeout(() => { r.el.style.opacity = 1; }, i * 25 * speed()); }); await wait(rows.length * 25 + 400); }
+  shownFrom = Q.from;
+  await wait(500); if (!alive()) return;
+
+  // 2. JOIN: the client's Name and Region fill in (blue = new); rows with no client are marked and go
+  if (Q.join) {
+    running('join'); say('JOIN dbo.clients: each row gets its client\'s Name and Region (in blue)'); PQS.join();
+    ['Name', 'Region'].forEach(c => { cols.push(c); X = layoutCols(cols); const h = headCell(c, 'in new'); requestAnimationFrame(() => h.classList.remove('in')); });
+    rows.forEach((r, i) => { const c = TABLES.clients.rows.find(x => x.ClientID === r.data.ClientID); if (c) Object.assign(r.data, c); else r.nomatch = true;
+      ['Name', 'Region'].forEach(k => { const d = document.createElement('div'); d.className = 'cell in new' + (c ? '' : ' null'); d.dataset.c = k; d.style.left = X[k] + 'px'; d.style.width = cw(k) + 'px'; d.textContent = c ? c[k] : 'NULL'; r.el.appendChild(d);
+        setTimeout(() => d.classList.remove('in'), i * 35 * speed()); });
+      setTimeout(() => PQS.fillTick(i), i * 35 * speed()); });
+    await wait(rows.length * 35 + 800); if (!alive()) return;
+    grid.querySelectorAll('.cell.new').forEach(d => d.classList.remove('new'));
+    if (rows.some(r => r.nomatch)) { await drop(r => !r.nomatch, 'JOIN: no client found (NULL)'); if (!alive()) return; }
+  }
+
+  // 3. WHERE: the rows that don't match are marked red, then fall out
+  if (Q.where) {
+    const [c, v] = Q.where;
+    running('where'); say(`WHERE ${c} = '${v}': keep only those rows`); await wait(450); if (!alive()) return;
+    await drop(r => r.data[c] === v, `WHERE ${c} = '${v}'`); if (!alive()) return;
+  }
+
+  // 4. GROUP BY: rows of the same group get the same tint, slide together into one, and the total counts up
+  if (Q.group) {
+    const g = Q.group, aggCol = Q.select.find(s => /\(/.test(s));
+    running('group');
+    const groups = new Map(); rows.forEach(r => { const k = r.data[g]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    say(`GROUP BY ${g}: ${groups.size} different ${g}s, one color each`); PQS.groupTint(groups.size);
+    [...groups.values()].forEach((rs, i) => rs.forEach(r => r.el.querySelectorAll('.cell:not(.rn)').forEach(d => { d.style.background = GROUP_TINT[i % GROUP_TINT.length]; })));
+    await wait(900); if (!alive()) return;
+    // gather each group's rows next to each other first
+    rows = [...groups.values()].flat(); repack(); await wait(650); if (!alive()) return;
+    say(`GROUP BY ${g}: each color squashes into one row, and ${aggCol} adds them up`);
+    cols.push(aggCol); X = layoutCols(cols); { const h = headCell(aggCol, 'in'); requestAnimationFrame(() => h.classList.remove('in')); }
+    const firsts = [];
+    groups.forEach(rs => { const top = rs[0].el.style.top; rs.slice(1).forEach(r => { r.el.style.top = top; r.el.classList.add('squash'); }); firsts.push(rs[0]); });
+    PQS.squash();
+    await wait(700); if (!alive()) return;
+    rows.filter(r => !firsts.includes(r)).forEach(r => r.el.remove());
+    rows = firsts; repack(); PQS.countUp(0.7 * speed());
+    rows.forEach(r => { const rs = groups.get(r.data[g]), total = agg(aggCol, r.data[g], rs.map(x => x.data));
+      const d = document.createElement('div'); d.className = 'cell agg'; d.dataset.c = aggCol; d.style.left = X[aggCol] + 'px'; d.style.width = cw(aggCol) + 'px'; r.el.appendChild(d);
+      const t0 = performance.now(), dur = 700 * speed(); const tick = now => { const k = Math.min(1, (now - t0) / dur); d.textContent = total == null ? 'NULL' : Math.round(total * k); if (k < 1 && alive()) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      r.agg = total; });
+    await wait(1000); if (!alive()) return;
+    grid.querySelectorAll('.grow .cell:not(.rn)').forEach(d => { d.style.background = ''; });
+  }
+
+  // 5. SELECT: the columns nobody asked for get striped, then fold away
+  const keep = Q.select[0] === '*' ? cols : Q.select;
+  running('select');
+  if (cols.some(c => !keep.includes(c))) {
+    const gone = cols.filter(c => !keep.includes(c));
+    say(`SELECT ${keep.join(', ')}: the striped columns aren't asked for`);
+    grid.querySelectorAll('.cell[data-c]').forEach(d => { if (gone.includes(d.dataset.c)) d.classList.add('fold'); });
+    await wait(850); if (!alive()) return;
+    grid.querySelectorAll('.cell[data-c]').forEach(d => { if (gone.includes(d.dataset.c)) d.classList.add('out'); });
+    PQS.fold();
+    cols = keep.slice(); X = layoutCols(cols);
+    grid.querySelectorAll('.cell[data-c]').forEach(d => { if (!gone.includes(d.dataset.c)) d.style.left = X[d.dataset.c] + 'px'; });
+    await wait(700); if (!alive()) return;
+  } else { say('SELECT *: every column'); await wait(700); if (!alive()) return; }
+  running(null);
+
+  // check against the sticky note
+  const got = rows.map(r => keep.map(c => (/\(/.test(c) ? r.agg : r.data[c])));
+  const want = target(), wantSet = new Set(want.rows.map(r => JSON.stringify(r)));
+  const sameCols = JSON.stringify(keep) === JSON.stringify(want.cols);
+  rows.forEach((r, i) => { const ok = sameCols && wantSet.has(JSON.stringify(got[i])); const rn = r.el.querySelector('.rn'); rn.classList.toggle('ok', ok); rn.textContent = ok ? '✓' : i + 1; });
+  const gotSet = new Set(sameCols ? got.map(r => JSON.stringify(r)) : []);
+  document.querySelectorAll('#sticky tr[data-r]').forEach(tr => tr.classList.toggle('ok', gotSet.has(tr.dataset.r)));
+  const all = sameCols && got.length === want.rows.length && want.rows.every(r => gotSet.has(JSON.stringify(r)));
+  statusEl.innerHTML = all ? `<span class="stepname" style="color:#1E8449">✔ ${rows.length} rows: that's ${TASKS[task].who}'s table. Save it!</span>`
+    : `<span>${rows.length} rows</span><span style="color:#777">Not ${TASKS[task].who}'s table yet: compare with the sticky note.</span>`;
+  const sv = document.getElementById('save'); sv.disabled = !all; sv.classList.toggle('ready', all);
+  (all ? PQS.success : PQS.notYet)();
+}
+
+// ---------- Execute: the play bar runs straight down the query, word by word (Josh, Nov 18) ----------
+// Each word lights up for a moment and lights what it points at: SELECT's columns in the Results (the ones that won't
+// be kept get striped), FROM's table in the Object Explorer, JOIN's table in the Object Explorer, which then flies
+// over beside the Results and fills in its columns, ON's column, WHERE's column and value, GROUP BY's column. Each
+// line then does its part to the rows. The striped columns fold away at the end.
+let busy = 0, offline = false;
+async function play() { if (offline) return; busy++; try { await runQuery(); } finally { busy--; } }
+// Server use (engineer-toys.html, tab 2) takes the server down: a query that was running fails, and nothing runs until it's back. You can still change words.
+addEventListener('message', e => {
+  if (e.source !== parent) return;
+  if (e.data === 'server down') {
+    offline = true; const lost = busy > 0; playId++; running(null); stopBar(); clearHi(); closePlug(); if (lost) PQS.error();
+    grid.innerHTML = `<div style="padding:30px;font-size:22px;font-weight:bold;color:#C0281A">${lost ? '✘ Your query failed.<br>' : ''}No connection to PREQUEL-SRV01</div>`;
+    const x = document.getElementById('exec'), s = document.getElementById('save'); x.disabled = s.disabled = true; x.classList.remove('ready'); s.classList.remove('ready'); say('Not connected', '');
+  }
+  if (e.data === 'server up') { offline = false; document.getElementById('exec').disabled = false; idleGrid(); }
+});
+async function runQuery() {
+  if (document.querySelector('.plugpage')) return;
+  if (TABLES[curQ().from].loose) { plugPage(curQ().from); return; }   // can't run on a table that isn't plugged in
+  const id = ++playId, Q = curQ(), alive = () => id === playId;
+  closeWheel(); running(null); clearHi();
+  document.getElementById('exec').classList.remove('ready');
+  document.getElementById('save').disabled = true; document.getElementById('save').classList.remove('ready');
+  document.querySelectorAll('#sticky tr.ok').forEach(tr => tr.classList.remove('ok'));
+  // SELECT one column but GROUP BY another can't run. No error box (Josh, Nov 19: a red error "doesn't make much
+  // sense to normal users"): the run goes until the bar reaches GROUP BY, then stops there in red with a red outline
+  // on the word that doesn't match the sticky note.
+  const mismatch = Q.group && Q.select[0] !== Q.group;
+  PQS.execute();
+  // the table's rows, as they sit in the Results before anything runs
+  const fromChanged = shownFrom !== Q.from;
+  grid.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'ghead'; grid.appendChild(head);
+  let cols = TABLES[Q.from].cols.slice(), X = layoutCols(cols);
+  const headCell = (c, cls = '') => { const d = document.createElement('div'); d.className = 'cell ' + cls; d.dataset.c = c; d.textContent = c; d.style.left = X[c] + 'px'; d.style.width = cw(c) + 'px'; head.appendChild(d); return d; };
+  head.innerHTML = `<div class="cell rn" style="left:0;width:${RN}px"></div>`; cols.forEach(c => headCell(c));
+  let rows = rawRows(Q, cols, X);
+  if (fromChanged) {      // you picked a different table: its rows shuffle in first, so SELECT has something to point at
+    PQS.from(); rows.forEach((r, i) => { r.el.style.opacity = 0; setTimeout(() => { r.el.style.opacity = ''; }, i * 15 * speed()); });
+    say(`${TABLES[Q.from].name}: ${rows.length} rows`); await wait(rows.length * 15 + 200); if (!alive()) return;
+  }
+  shownFrom = Q.from;
+  const keep = Q.select[0] === '*' ? null : Q.select.filter(s => !/\(/.test(s));      // plain columns SELECT keeps
+  const stripeIfDropped = c => { if (keep && !keep.includes(c)) colCells(c).forEach(d => d.classList.add('fold')); };
+  const repack = () => rows.forEach((r, i) => { r.el.style.top = (i + 1) * RH + 'px'; r.el.querySelector('.rn').textContent = i + 1; });
+  const drop = async (keepRow, why) => {
+    const out = rows.filter(r => !keepRow(r));
+    if (!out.length) { say(why + ': every row stays'); await wait(200); return; }
+    out.forEach(r => r.el.classList.add('doomed')); say(`${why}: ${out.length} row${out.length > 1 ? 's' : ''} marked in red will go`); PQS.markRed();
+    await wait(320); if (!alive()) return;
+    out.forEach(r => r.el.classList.add('fall')); rows = rows.filter(keepRow); PQS.fall();
+    await wait(260); if (!alive()) return;
+    out.forEach(r => r.el.remove()); repack(); say(`${why}: ${rows.length} rows left`); PQS.settle();
+    await wait(100);
+  };
+  // the green bar starts at the top and moves down without stopping, quick over light lines, slower over busy ones;
+  // each line runs while the bar is on it
+  const lines = [...ed.querySelectorAll('.ln')], times = lines.map(l => lineTime(l.dataset.k, Q) * speed());
+  const startAt = times.reduce((acc, t, i) => (acc.push(i ? acc[i - 1] + times[i - 1] : 0), acc), []), t0 = performance.now();
+  startBar(lines[0]);
+  for (const [li, ln] of lines.entries()) {
+    const k = ln.dataset.k;
+    await waitUntil(t0 + startAt[li]); if (!alive()) return;   // the bar has reached this line
+    const next = lines[li + 1];
+    moveBar(next ? next.offsetTop : ln.offsetTop + ln.offsetHeight, times[li]);   // ...and slides across it at this line's speed
+    running(k);
+    if (k === 'group' && mismatch) { stuckAt(ln, Q); return; }
+    for (const t of [...ln.querySelectorAll('.tok')]) {
+      if (!alive()) return;
+      const [role, a, b] = t.dataset.role.split(':');
+      if (role === 'kw') continue;                            // SELECT, FROM, ON...: they don't touch the data, so they don't light
+      t.classList.add('tokhi');
+      // a copy of the word flies down to what it touches (the JOIN's table flies in on its own, below)
+      flyChip(t, role === 'star' || (role === 'table' && k === 'from') ? grid.querySelector('.ghead')
+        : role === 'col' || role === 'agg' ? colHead(a) : role === 'on' ? colHead('ClientID') : role === 'val' ? colHead(Q.where[0]) : null);
+      if (role === 'star') { say('SELECT *: keep every column'); cols.forEach(c => hiCol(c, true)); await wait(320); cols.forEach(c => hiCol(c, false)); }
+      else if (role === 'col' && k === 'select') {
+        if (cols.includes(a)) { say(`SELECT ${a}: keep the ${a} column`); hiCol(a, true); await wait(300); hiCol(a, false); }
+        else { say(`SELECT ${a}: there's no ${a} column yet; the JOIN below brings it`); await wait(400); }
+      }
+      else if (role === 'agg') { say(`${b}: will ${b.startsWith('COUNT') ? 'count' : 'add up'} the ${a} column in each group`); hiCol(a, true); await wait(320); hiCol(a, false); }
+      else if (role === 'table' && k === 'from') { oeHi(a, true); say(`FROM ${TABLES[a].name}: the rows of this table`); await wait(300); }
+      else if (role === 'table' && k === 'join') { oeHi('clients', true); say('JOIN dbo.clients: bring in the clients table'); await flyIn(); if (!alive()) return; }
+      else if (role === 'on') { say('ON ClientID: match each row to its client by ClientID'); hiCol('ClientID', true); flyHi(true); await wait(230); hiCol('ClientID', false); flyHi(false); }
+      else if (role === 'col' && k === 'where') { say(`WHERE ${a}: look at the ${a} column`); hiCol(a, true); await wait(180); }
+      else if (role === 'val') { say(`= '${a}': keep the rows where ${Q.where[0]} is '${a}'`); colCells(Q.where[0]).forEach(d => d.classList.toggle('match', d.textContent === a)); await wait(300); }
+      else if (role === 'col' && k === 'group') { say(`GROUP BY ${a}: one row per ${a}`); hiCol(a, true); await wait(220); hiCol(a, false); }
+      else await wait(100);
+      t.classList.remove('tokhi'); t.classList.add('tokdone');
+    }
+    if (!alive()) return;
+    // what the line does to the rows
+    if (k === 'select') { cols.forEach(stripeIfDropped); if (keep && cols.some(c => !keep.includes(c))) { say('SELECT: the striped columns won\'t be kept (they fold away at the end)'); await wait(220); } }
+    if (k === 'join') {
+      say('JOIN: each row gets its client\'s Name and Region (in blue)'); PQS.join();
+      ['Name', 'Region'].forEach(c => { cols.push(c); X = layoutCols(cols); const h = headCell(c, 'in new'); requestAnimationFrame(() => h.classList.remove('in')); });
+      rows.forEach((r, i) => { const c = TABLES.clients.rows.find(x => x.ClientID === r.data.ClientID); if (c) Object.assign(r.data, c); else r.nomatch = true;
+        ['Name', 'Region'].forEach(kk => { const d = document.createElement('div'); d.className = 'cell in new' + (c ? '' : ' null'); d.dataset.c = kk; d.style.left = X[kk] + 'px'; d.style.width = cw(kk) + 'px'; d.textContent = c ? c[kk] : 'NULL'; r.el.appendChild(d);
+          setTimeout(() => d.classList.remove('in'), i * 8 * speed()); });
+        setTimeout(() => PQS.fillTick(i), i * 8 * speed()); });
+      flyOut();
+      await wait(rows.length * 8 + 160); if (!alive()) return;
+      grid.querySelectorAll('.cell.new').forEach(d => d.classList.remove('new'));
+      ['Name', 'Region'].forEach(stripeIfDropped);
+      oeHi('clients', false);
+      if (rows.some(r => r.nomatch)) { await drop(r => !r.nomatch, 'JOIN: no client found (NULL)'); if (!alive()) return; }
+    }
+    if (k === 'where') {
+      const [c, v] = Q.where;
+      await drop(r => r.data[c] === v, `WHERE ${c} = '${v}'`); if (!alive()) return;
+      hiCol(c, false); grid.querySelectorAll('.cell.match').forEach(d => d.classList.remove('match'));
+    }
+    if (k === 'group') {
+      const g = Q.group, aggCol = Q.select.find(s => /\(/.test(s));
+      const groups = new Map(); rows.forEach(r => { const kk = r.data[g]; if (!groups.has(kk)) groups.set(kk, []); groups.get(kk).push(r); });
+      // two beats, each doing several things at once (Josh, Nov 18: "a lot can happen simultaneously, especially the group by")
+      // beat 1: every group gets its tint AND slides together
+      say(`GROUP BY ${g}: ${groups.size} different ${g}s, one color each, gathering`); PQS.groupTint(groups.size);
+      [...groups.values()].forEach((rs, i) => rs.forEach(r => r.el.querySelectorAll('.cell:not(.rn)').forEach(d => { d.style.background = GROUP_TINT[i % GROUP_TINT.length]; })));
+      rows = [...groups.values()].flat(); repack();
+      await wait(500); if (!alive()) return;
+      // beat 2: each group squashes into one row AND its total counts up
+      say(`GROUP BY ${g}: each color squashes into one row, and ${aggCol} adds them up`);
+      cols.push(aggCol); X = layoutCols(cols); { const h = headCell(aggCol, 'in'); requestAnimationFrame(() => h.classList.remove('in'));
+        flyChip(ed.querySelector('.tok[data-role^="agg:"]'), h); }     // the new count/total column comes from SELECT's COUNT/SUM: its copy flies down to it
+      const firsts = [];
+      groups.forEach(rs => { rs.slice(1).forEach(r => { r.el.classList.add('squash'); r.el.style.top = rs[0].el.style.top; }); firsts.push(rs[0]); });
+      const extra = rows.filter(r => !firsts.includes(r));
+      rows = firsts; repack(); PQS.squash(); PQS.countUp(0.55 * speed());
+      rows.forEach(r => { const rs = groups.get(r.data[g]), total = agg(aggCol, r.data[g], rs.map(x => x.data));
+        extra.filter(x => x.data[g] === r.data[g]).forEach(x => { x.el.style.top = r.el.style.top; });     // the squashed rows follow their group's row up
+        const d = document.createElement('div'); d.className = 'cell agg'; d.dataset.c = aggCol; d.style.left = X[aggCol] + 'px'; d.style.width = cw(aggCol) + 'px'; r.el.appendChild(d);
+        const t0 = performance.now(), dur = 550 * speed(); const tick = now => { const kk = Math.min(1, (now - t0) / dur); d.textContent = total == null ? 'NULL' : Math.round(total * kk); if (kk < 1 && alive()) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+        r.agg = total; });
+      await wait(650); if (!alive()) return;
+      extra.forEach(r => r.el.remove());
+      grid.querySelectorAll('.grow .cell:not(.rn)').forEach(d => { d.style.background = ''; });
+    }
+  }
+  await waitUntil(t0 + startAt[lines.length - 1] + times[lines.length - 1]); if (!alive()) return;     // the bar runs off the bottom
+  running(null); stopBar(); oeHi(Q.from, false);
+  // the end: the striped columns fold away
+  const finalCols = Q.select[0] === '*' ? cols.slice() : Q.select.slice();
+  const gone = cols.filter(c => !finalCols.includes(c));
+  if (gone.length) {
+    // this is SELECT's doing, not the last line's: line 1 lights up again and its words fly down to the columns
+    // they keep, then the rest fold away (Josh, Nov 19: the columns vanished "all of a sudden ... hard to tell")
+    const selLn = ed.querySelector('.ln[data-k="select"]');
+    selLn.classList.add('echo', 'running');
+    say(`SELECT (line 1) keeps only ${finalCols.join(', ')}: the striped columns go`);
+    selLn.querySelectorAll('.tok:not(.kw)').forEach(t => { t.classList.add('tokhi'); const m = t.dataset.role.match(/^(?:col|agg):([^:]+)(?::(.+))?$/); flyChip(t, colHead(m ? (m[2] || m[1]) : '')); });
+    await wait(550); if (!alive()) return;
+    grid.querySelectorAll('.cell[data-c]').forEach(d => { if (gone.includes(d.dataset.c)) d.classList.add('fold', 'out'); });
+    PQS.fold();
+    cols = finalCols; X = layoutCols(cols);
+    grid.querySelectorAll('.cell[data-c]').forEach(d => { if (!gone.includes(d.dataset.c)) d.style.left = X[d.dataset.c] + 'px'; });
+    await wait(450); if (!alive()) return;
+    selLn.classList.remove('echo', 'running'); selLn.querySelectorAll('.tokhi').forEach(t => t.classList.remove('tokhi'));
+  }
+  ed.querySelectorAll('.tokdone').forEach(t => t.classList.remove('tokdone'));
+  // check against the sticky note
+  const got = rows.map(r => finalCols.map(c => (/\(/.test(c) ? r.agg : r.data[c])));
+  const want = target(), wantSet = new Set(want.rows.map(r => JSON.stringify(r)));
+  const sameCols = JSON.stringify(finalCols) === JSON.stringify(want.cols);
+  rows.forEach((r, i) => { const ok = sameCols && wantSet.has(JSON.stringify(got[i])); const rn = r.el.querySelector('.rn'); rn.classList.toggle('ok', ok); rn.textContent = ok ? '✓' : i + 1; });
+  const gotSet = new Set(sameCols ? got.map(r => JSON.stringify(r)) : []);
+  document.querySelectorAll('#sticky tr[data-r]').forEach(tr => tr.classList.toggle('ok', gotSet.has(tr.dataset.r)));
+  const all = sameCols && got.length === want.rows.length && want.rows.every(r => gotSet.has(JSON.stringify(r)));
+  statusEl.innerHTML = all ? `<span class="stepname" style="color:#1E8449">✔ ${rows.length} rows: that's ${TASKS[task].who}'s table. Save it!</span>`
+    : `<span>${rows.length} rows</span><span style="color:#777">Not ${TASKS[task].who}'s table yet: compare with the sticky note.</span>`;
+  const sv = document.getElementById('save'); sv.disabled = !all; sv.classList.toggle('ready', all);
+  (all ? PQS.success : PQS.notYet)();
+}
+// The bar stops red on this line; the word(s) that don't match the sticky note get a red outline. If no word is
+// "wrong" against the note, the GROUP BY word is outlined.
+function stuckAt(ln, Q) {
+  const b = playbar(); b.style.transition = 'none'; b.style.top = ln.offsetTop + 'px'; b.classList.add('stuck');
+  let bad = [...ed.querySelectorAll('.fix')].filter(f => ['sel', 'grp'].includes(f.dataset.fix) && val[f.dataset.fix] !== fixOf(f.dataset.fix).want);
+  if (!bad.length) bad = [...ln.querySelectorAll('.tok:not(.kw)')];
+  bad.forEach(f => f.classList.add('bad'));
+  say(`SELECT and GROUP BY have to use the same column (now ${Q.select[0]} and ${Q.group}). Change the outlined one.`, 'err');
+  PQS.error(); shownFrom = null;
+  document.getElementById('exec').classList.add('ready');
+}
+// A copy of a code word flies from the query down to what it touches (a column header, or the whole header row),
+// which flashes when it lands. Doesn't hold up the run.
+const colHead = c => grid.querySelector(`.ghead .cell[data-c="${c}"]`);
+function flyChip(from, to) {
+  if (!from || !to) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const ch = document.createElement('div'); ch.className = 'chip'; ch.textContent = from.textContent.trim();
+  ch.style.left = a.left + 'px'; ch.style.top = a.top + 'px';
+  document.body.appendChild(ch);
+  setTimeout(() => { ch.style.left = b.left + Math.max(0, (b.width - ch.offsetWidth) / 2) + 'px'; ch.style.top = b.top + 'px'; ch.style.transform = 'scale(0.85)'; }, 20);
+  setTimeout(() => { ch.style.opacity = 0; to.classList.remove('zap'); to.offsetWidth; to.classList.add('zap'); setTimeout(() => to.classList.remove('zap'), 650); }, 400 * speed());
+  setTimeout(() => ch.remove(), 700 * speed());
+}
+// highlight helpers: a column in the Results, a table in the Object Explorer, the flying clients table
+const colCells = c => grid.querySelectorAll(`.cell[data-c="${c}"]`);
+const hiCol = (c, on) => colCells(c).forEach(d => d.classList.toggle('hi', on));
+const oeHi = (t, on) => { const n = document.querySelector(`#tree .node[data-t="${t}"]`); if (n) n.classList.toggle('hi', on); };
+function clearHi() { document.querySelectorAll('#tree .node.hi').forEach(n => n.classList.remove('hi')); document.querySelectorAll('.flytable').forEach(f => f.remove()); ed.querySelectorAll('.tokhi, .tokdone').forEach(t => t.classList.remove('tokhi', 'tokdone')); }
+// JOIN: a copy of dbo.clients leaves its spot in the Object Explorer and flies over beside the Results
+async function flyIn() {
+  const n = document.querySelector('#tree .node[data-t="clients"]'), gr = grid.getBoundingClientRect(), nr = n.getBoundingClientRect();
+  const ft = document.createElement('div'); ft.className = 'flytable bev-out';
+  ft.innerHTML = `<div class="fth">▦ dbo.clients</div><table><tr><th class="cid">ClientID</th><th>Name</th><th>Region</th></tr>${TABLES.clients.rows.map(c => `<tr><td class="cid">${c.ClientID}</td><td>${c.Name}</td><td>${c.Region}</td></tr>`).join('')}</table>`;
+  ft.style.left = nr.left + 'px'; ft.style.top = nr.top + 'px'; ft.style.transform = 'scale(0.25)';
+  document.body.appendChild(ft);
+  await new Promise(r => setTimeout(r, 30));      // let it land in its start spot before it flies
+  PQS.join();
+  ft.style.left = gr.right - 250 + 'px'; ft.style.top = gr.top + 34 + 'px'; ft.style.transform = 'scale(1)';
+  await wait(360);
+}
+const flyHi = on => document.querySelectorAll('.flytable .cid').forEach(d => d.classList.toggle('hi', on));
+function flyOut() { document.querySelectorAll('.flytable').forEach(f => { f.style.opacity = 0; f.style.transform = 'scale(0.6) translateX(-120px)'; setTimeout(() => f.remove(), 700); }); }
+
+// ---------- sticky note, Object Explorer, tasks ----------
+function drawSticky() {
+  const t = TASKS[task], w = target();
+  const c = id => { const x = fixOf(id); return `<span class="hl" style="--c:${VC[x.want]}">${x.id === 'tb' ? TABLES[x.want].name : x.want}</span>`; };
+  document.getElementById('sticky').innerHTML = `<div class="who">from ${t.who}</div><h3>${t.note(c)}</h3>
+    <table><tr><th></th>${w.cols.map(h => `<th>${h}</th>`).join('')}</tr>${w.rows.map(r => `<tr data-r='${JSON.stringify(r)}'><td class="tick">✓</td>${r.map(v => `<td>${v == null ? '' : v}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+function drawTree() {
+  const Q = curQ(), used = [Q.from, Q.join && 'clients'];
+  document.getElementById('tree').innerHTML = `<div class="node"><span class="tg">−</span>🖥️ PREQUEL-SRV01</div><div class="kids">
+    <div class="node"><span class="tg"></span>📁 Warehouses</div><div class="kids"><div class="node"><span class="tg">−</span>🛢️ SALES_DW</div><div class="kids"><div class="node"><span class="tg"></span>📁 Tables</div><div class="kids">` +
+    ['sales', 'clients', 'backup', 'dates', ...(TASKS[task].fresh ? ['web'] : [])].map(id => `<div class="node ${used.includes(id) ? 'used' : ''} ${TABLES[id].loose ? 'loose' : ''}" data-t="${id}">${TABLES[id].loose ? '<span class="nw">NEW</span>' : '<span class="tg">+</span>▦'} ${TABLES[id].name}</div>`).join('') +
+    `</div></div><div class="node"><span class="tg">+</span>🛢️ ARCHIVE_DW</div></div></div>`;
+}
+function openTask(i) { playId++; task = i; reset(); closePlug();
+  if (TASKS[i].fresh) { TABLES.web.loose = true; TABLES.web.plug = null; TABLES.web.cols = ['OrderID', 'Buyer', 'Revenue', 'Status']; }   // the mockup unplugs it again so you can replay it
+  drawTasks(); drawQuery(); drawSticky(); drawTree(); idleGrid(); }   // nothing runs until Execute
+function drawTasks() {
+  document.getElementById('tasks').innerHTML = TASKS.map((x, i) => `<button class="b ${i === task ? 'on' : ''}" data-task="${i}">${i + 1}. ${x.who}: ${x.fixes.length} word${x.fixes.length > 1 ? 's' : ''}${x.fresh ? ' + a new table' : ''}</button>`).join(' ');
+  document.querySelectorAll('[data-task]').forEach(b => b.addEventListener('click', () => openTask(+b.dataset.task)));
+}
+document.getElementById('exec').addEventListener('click', () => play());
+document.getElementById('save').addEventListener('click', () => { PQS.save(); say('💾 Saved as results.grid (in the game: reply to the person with it)'); });
+// Execute hotkeys, like the real studio: Alt+X, Ctrl+Enter (and F5)
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (e.key === 'F5' || (e.altKey && k === 'x') || ((e.ctrlKey || e.metaKey) && k === 'enter')) { e.preventDefault(); play(); }
+  if (e.key === 'Escape') closeWheel();
+});
+openTask((/[?&]task=([1-4])/.exec(location.search) || [0, 1])[1] - 1);   // ?task=4 opens on the new table
+</script>
+</body>
+</html>
