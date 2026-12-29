@@ -613,7 +613,7 @@ const Manager = (() => {
   };
   function partsBox(el, pidOf, draft) {
     const wrap = $('.mash-wrap', el), box = document.createElement('div');
-    box.className = 'mg-parts'; wrap.appendChild(box);
+    box.className = 'mg-parts'; wrap.appendChild(box); let buzzed = 0;
     const got = x => ((draft.parts || {})[x.id] || { n: 0 }).n;
     const paint = () => {
       const n = partsFor(pidOf(), draft);
@@ -628,10 +628,15 @@ const Manager = (() => {
     };
     el.addEventListener('keydown', e => {
       const n = partsFor(pidOf(), draft);
-      if (!n || !e.target.closest('.mash') || e.ctrlKey || e.metaKey || e.altKey || (e.key.length > 1 && !/^Arrow/.test(e.key))) return;
+      if (!n || !e.target.closest('.mash') || e.ctrlKey || e.metaKey || e.altKey || /^(Shift|Control|Alt|Meta|CapsLock|Tab|Escape|Enter|F5|F11|F12)$/.test(e.key)) return;
       paint();
-      const x = n.list.find(y => y.is(e.key));
-      if (!x || got(x) >= n.each) { e.preventDefault(); e.stopPropagation(); return; }     // not this part's keys, or it's full
+      // One section at a time, top to bottom: only its own keys fill it, any other key buzzes (Josh, Dec 29).
+      const x = n.list.find(y => got(y) < n.each);
+      if (!x || !x.is(e.key)) {
+        e.preventDefault(); e.stopPropagation();
+        if (x && !e.repeat && performance.now() - buzzed > 150) { buzzed = performance.now(); Sound.error(); }   // fast mashing doesn't pile the buzzes up
+        return;
+      }
       const t = draft.parts[x.id] = draft.parts[x.id] || { n: 0, left: 0, words: [] };
       t.n++;
       if (t.left-- <= 0) { t.words.push(10); t.left = 2 + Math.floor(Math.random() * 4); } else t.words[t.words.length - 1] += 9;   // as in js/compose.js
