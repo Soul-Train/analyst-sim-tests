@@ -247,6 +247,9 @@ html, body {
 .send-btn { height: 36px; min-width: 110px; font-size: 17px; font-weight: bold; }
 .send-btn:disabled { color: var(--mid); text-shadow: 1px 1px 0 #fff; cursor: default; }
 .send-btn.ready { background: var(--clean); color: #fff; animation: pulse 0.5s ease-in-out infinite alternate; }
+/* a Send you can click stays green under the mouse, whatever the computer's look does to other buttons (Josh, Dec 29) */
+.send-btn.ready:hover:not(:disabled) { background: #48C850; color: #fff; }
+.send-btn.ready:active:not(:disabled) { background: #2E8B38; color: #fff; }
 @keyframes pulse { to { transform: scale(1.06); } }
 
 /* Day 1 TO DO sticky on the desktop */
